@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: mako
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mako}
+      POSTGRES_DB: mako
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mako -d mako"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  mako:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+    image: mako
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://mako:${POSTGRES_PASSWORD:-mako}@db:5432/mako
+      MAKO_DATA_DIR: /app/data
+      MAKO_ADMIN_KEY: ${MAKO_ADMIN_KEY:-}
+      MAKO_SESSION_SECRET: ${MAKO_SESSION_SECRET:-}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - makodata:/app/data
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  makodata:

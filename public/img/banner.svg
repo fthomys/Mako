@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Banner">
+  <rect width="1200" height="300" fill="#12151c"/>
+  <g fill="#ffffff" opacity="0.04">
+    <circle cx="60" cy="60" r="2"/><circle cx="160" cy="60" r="2"/><circle cx="260" cy="60" r="2"/>
+    <circle cx="60" cy="160" r="2"/><circle cx="160" cy="160" r="2"/><circle cx="260" cy="160" r="2"/>
+    <circle cx="60" cy="260" r="2"/><circle cx="160" cy="260" r="2"/><circle cx="260" cy="260" r="2"/>
+  </g>
+  <path d="M980 230 C 1030 150 1070 110 1140 70 C 1110 140 1095 190 1095 230 Z" fill="#d8a657"/>
+  <rect x="60" y="232" width="1080" height="2" fill="#2a2f38"/>
+</svg>
