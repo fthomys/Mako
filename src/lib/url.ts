@@ -20,7 +20,7 @@ export const COMMON_ICONS = [
   "facebook", "threads", "cloudflare", "dribbble", "behance", "figma",
   "medium", "devdotto", "stackoverflow", "patreon", "kofi", "buymeacoffee",
   "paypal", "steam", "soundcloud", "bandcamp", "applemusic", "pinterest",
-  "snapchat", "whatsapp", "signal", "substack", "bluesky",
+  "snapchat", "whatsapp", "signal", "substack",
   "mail", "globe", "rss", "link", "phone", "calendar", "download",
 ];
 
