@@ -12,7 +12,7 @@ export async function register() {
   const client = postgres(process.env.DATABASE_URL, { max: 1, onnotice: () => {} });
   try {
     await migrate(drizzle(client), { migrationsFolder: "drizzle" });
-    console.log("[mako] migrations applied");
+    console.info("[mako] migrations applied");
   } catch (err) {
     console.error("[mako] migration error:", err);
   } finally {

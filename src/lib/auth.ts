@@ -53,7 +53,7 @@ export async function ensureSecrets(): Promise<void> {
       await writeFile(file, key + "\n", { mode: 0o600 });
       savedTo = ` (also saved to ${file})`;
     } catch {}
-    console.log(
+    console.info(
       `\n[mako] Generated admin key${savedTo}. Log in at /login with:\n\n        ${key}\n`,
     );
   }
