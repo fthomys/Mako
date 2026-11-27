@@ -80,7 +80,15 @@ export interface ProfileConfig {
   tagline?: string;
 }
 
-export interface LinkBlock {
+/** Format of block and social icon ids, checked when saving. */
+export const BLOCK_ID = /^[a-z0-9]{6,32}$/;
+
+export interface BlockBase {
+  /** Stable id, kept across saves. */
+  id?: string;
+}
+
+export interface LinkBlock extends BlockBase {
   type: "link";
   label: string;
   url: string;
@@ -90,9 +98,10 @@ export interface LinkBlock {
   description?: string;
 }
 
-export interface IconRowBlock {
+export interface IconRowBlock extends BlockBase {
   type: "iconRow";
   items: Array<{
+    id?: string;
     icon: string;
     url: string;
 
@@ -100,24 +109,24 @@ export interface IconRowBlock {
   }>;
 }
 
-export interface HeadingBlock {
+export interface HeadingBlock extends BlockBase {
   type: "heading";
   text: string;
 
   level?: 2 | 3 | 4;
 }
 
-export interface TextBlock {
+export interface TextBlock extends BlockBase {
   type: "text";
 
   content: string;
 }
 
-export interface DividerBlock {
+export interface DividerBlock extends BlockBase {
   type: "divider";
 }
 
-export interface ImageBlock {
+export interface ImageBlock extends BlockBase {
   type: "image";
   src: string;
 
@@ -131,7 +140,7 @@ export interface ImageBlock {
   caption?: string;
 }
 
-export interface EmbedBlock {
+export interface EmbedBlock extends BlockBase {
   type: "embed";
   provider: "spotify" | "youtube";
 
@@ -140,7 +149,7 @@ export interface EmbedBlock {
   title?: string;
 }
 
-export interface ButtonBlock {
+export interface ButtonBlock extends BlockBase {
   type: "button";
   label: string;
   url: string;

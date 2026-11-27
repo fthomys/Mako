@@ -1,7 +1,15 @@
 import { z } from "zod";
-import type { SiteConfig } from "./types";
+import { BLOCK_ID, type SiteConfig } from "./types";
+
+const blockId = z.string().regex(BLOCK_ID);
+
+/** Fields every block shares: stable id. */
+const base = {
+  id: blockId.optional(),
+};
 
 const linkBlock = z.object({
+  ...base,
   type: z.literal("link"),
   label: z.string(),
   url: z.string(),
@@ -9,19 +17,22 @@ const linkBlock = z.object({
   description: z.string().optional(),
 });
 const iconRowBlock = z.object({
+  ...base,
   type: z.literal("iconRow"),
   items: z.array(
-    z.object({ icon: z.string(), url: z.string(), label: z.string().optional() }),
+    z.object({ id: blockId.optional(), icon: z.string(), url: z.string(), label: z.string().optional() }),
   ),
 });
 const headingBlock = z.object({
+  ...base,
   type: z.literal("heading"),
   text: z.string(),
   level: z.union([z.literal(2), z.literal(3), z.literal(4)]).optional(),
 });
-const textBlock = z.object({ type: z.literal("text"), content: z.string() });
-const dividerBlock = z.object({ type: z.literal("divider") });
+const textBlock = z.object({ ...base, type: z.literal("text"), content: z.string() });
+const dividerBlock = z.object({ ...base, type: z.literal("divider") });
 const imageBlock = z.object({
+  ...base,
   type: z.literal("image"),
   src: z.string(),
   alt: z.string(),
@@ -31,12 +42,14 @@ const imageBlock = z.object({
   caption: z.string().optional(),
 });
 const embedBlock = z.object({
+  ...base,
   type: z.literal("embed"),
   provider: z.enum(["spotify", "youtube"]),
   url: z.string(),
   title: z.string().optional(),
 });
 const buttonBlock = z.object({
+  ...base,
   type: z.literal("button"),
   label: z.string(),
   url: z.string(),
