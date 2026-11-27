@@ -352,6 +352,17 @@ export function themeToVars(resolved: ResolvedTheme): Record<string, string> {
   };
 }
 
+/**
+ * The theme as a stylesheet rule instead of inline styles, so a later
+ * `:root { --mako-accent: ... }` in custom CSS can still override it.
+ */
+export function themeCss(resolved: ResolvedTheme): string {
+  const decls = Object.entries(themeToVars(resolved))
+    .map(([k, v]) => `${k}:${v.replace(/[<>{}]/g, "")}`)
+    .join(";");
+  return `:root{${decls};color-scheme:${resolved.tokens.scheme}}`;
+}
+
 export function fontFaceCss(): string {
   const blocks: string[] = [];
   for (const entry of Object.values(FONTS)) {

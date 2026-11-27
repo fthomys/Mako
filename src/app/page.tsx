@@ -3,18 +3,32 @@ import { Profile } from "@/components/Profile";
 import { Section } from "@/components/Section";
 import { Footer } from "@/components/Footer";
 import { getSiteConfig, sectionsOf, isEmpty } from "@/lib/site";
-import { resolveThemeFromConfig, sanitizeCss } from "@/lib/theme";
-import { buildJsonLd } from "@/lib/metadata";
+import { preload } from "react-dom";
+import { resolveThemeFromConfig, sanitizeCss, themeCss, preloadFontFiles } from "@/lib/theme";
+import { buildJsonLd, buildMetadata, buildViewport } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata() {
+  return buildMetadata(await getSiteConfig());
+}
+
+export async function generateViewport() {
+  return buildViewport(await getSiteConfig());
+}
 
 export default async function Page() {
   const config = await getSiteConfig();
   const theme = resolveThemeFromConfig(config);
 
+  for (const file of preloadFontFiles(theme)) {
+    preload(file, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  }
+
   if (isEmpty(config)) {
     return (
       <>
+        <style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} />
         <Background theme={theme} />
         <div className="mako-shell">
           <main id="main" className="mako-main mako-empty">
@@ -32,6 +46,7 @@ export default async function Page() {
 
   return (
     <>
+      <style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} />
       <a className="mako-skip" href="#main">
         Skip to content
       </a>
