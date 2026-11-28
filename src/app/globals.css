@@ -332,6 +332,10 @@ a {
   letter-spacing: -0.01em;
   line-height: 1.3;
 }
+/* A header starts a new group inside a list, so it needs more space above than below. */
+.mako-blocks--stack > .mako-heading:not(:first-child) {
+  margin-top: 0.875rem;
+}
 h2.mako-heading {
   font-size: 1.125rem;
 }
