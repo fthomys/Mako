@@ -9,6 +9,15 @@ export function isExternal(url: string): boolean {
   return /^https?:\/\//i.test(url);
 }
 
+/** Only web, mail, phone and same-site links reach an href. Anything else (javascript:, data:) is dropped. */
+export function safeHref(url: string | undefined): string | undefined {
+  const u = (url ?? "").trim();
+  if (!u) return undefined;
+  if (/^(https?:|mailto:|tel:)/i.test(u)) return u;
+  if (/^[/#?]/.test(u) && !u.startsWith("//")) return u;
+  return undefined;
+}
+
 export function humanize(value: string): string {
   const cleaned = value.replace(/[-_]/g, " ").trim();
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);

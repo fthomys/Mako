@@ -1,0 +1,49 @@
+import { PROVIDER_LABEL, resolveEmbed } from "./embed";
+import { humanize, safeHref } from "./url";
+import type { Block, IconRowBlock, Section, SiteConfig } from "./types";
+
+export function sectionsOf(config: Pick<SiteConfig, "sections">): Section[] {
+  if (!Array.isArray(config.sections)) return [];
+  return config.sections.filter((s): s is Section => Boolean(s) && Array.isArray(s.blocks));
+}
+
+/** Social icons that can appear: an icon name and a link that may reach an href. */
+export function usableIconItems(block: IconRowBlock): IconRowBlock["items"] {
+  return (block.items ?? []).filter((it) => it?.icon && safeHref(it.url));
+}
+
+/** What a social icon is called for screen readers: its own name, the service's name, or the icon name. */
+export function iconItemLabel(item: IconRowBlock["items"][number], serviceTitle?: string): string {
+  return item.label || serviceTitle || humanize(item.icon);
+}
+
+/**
+ * Why a block would be left off the public page, or null if it renders.
+ * The renderer and the editor share this so the editor can say what is missing.
+ */
+export function blockIssue(block: Block): string | null {
+  switch (block.type) {
+    case "link":
+    case "button":
+      if (!block.label?.trim()) return "Needs a title";
+      if (!safeHref(block.url)) return block.url?.trim() ? "URL is not a web, mail or phone link" : "Needs a URL";
+      return null;
+    case "iconRow":
+      return usableIconItems(block).length > 0 ? null : "Needs at least one icon with a URL";
+    case "heading":
+      return block.text?.trim() ? null : "Needs text";
+    case "text":
+      return block.content?.trim() ? null : "Needs text";
+    case "image":
+      return block.src?.trim() ? null : "Needs an image";
+    case "embed":
+      if (!block.url?.trim()) return "Needs a YouTube or Spotify link";
+      return resolveEmbed(block) ? null : `Not a ${PROVIDER_LABEL[block.provider]} link Mako can embed`;
+    case "divider":
+      return null;
+  }
+}
+
+export function isVisible(block: Block): boolean {
+  return !block.hidden && blockIssue(block) === null;
+}

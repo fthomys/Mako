@@ -86,6 +86,8 @@ export const BLOCK_ID = /^[a-z0-9]{6,32}$/;
 export interface BlockBase {
   /** Stable id, kept across saves. */
   id?: string;
+  /** Kept in the editor but left off the public page. */
+  hidden?: boolean;
 }
 
 export interface LinkBlock extends BlockBase {

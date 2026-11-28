@@ -1,3 +1,9 @@
+/*
+ * Public link page. Every color, radius and font comes from the --mako-*
+ * variables that the page writes into :root from the chosen theme, so custom
+ * CSS can override any of them. The editor has its own stylesheet (admin.css).
+ */
+
 *,
 *::before,
 *::after {
@@ -10,22 +16,21 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  -moz-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background-color: var(--mako-bg, #0d0f12);
 }
 
 body {
   min-height: 100dvh;
   background-color: var(--mako-bg, #0d0f12);
   color: var(--mako-fg, #e8e6e1);
-  font-family: var(--mako-font-body, ui-monospace, monospace);
+  font-family: var(--mako-font-body, system-ui, sans-serif);
   font-size: 15px;
   line-height: 1.6;
   font-feature-settings: var(--mako-font-features, normal);
   font-variant-ligatures: contextual;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
 }
 
 img {
@@ -47,69 +52,74 @@ a {
 :focus-visible {
   outline: 2px solid var(--mako-ring);
   outline-offset: 2px;
-  border-radius: 2px;
 }
 
+.mako-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mako-skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  padding: 0.625rem 1rem;
+  background: var(--mako-accent);
+  color: var(--mako-accent-fg);
+  border-radius: var(--mako-radius);
+  font-weight: 500;
+  z-index: 10;
+}
+.mako-skip:focus {
+  top: 1rem;
+}
+
+/* Background treatments the owner can pick for their page. */
 .mako-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
 }
-
 .mako-bg--dots {
   background-image: radial-gradient(var(--mako-pattern-color) 1px, transparent 1px);
   background-size: 22px 22px;
   background-position: -1px -1px;
 }
-
 .mako-bg--grid {
   background-image:
     linear-gradient(var(--mako-pattern-color) 1px, transparent 1px),
     linear-gradient(90deg, var(--mako-pattern-color) 1px, transparent 1px);
   background-size: 34px 34px;
 }
-
 .mako-bg__img {
   position: absolute;
   inset: 0;
   background-size: cover;
   background-position: center;
-  background-repeat: no-repeat;
 }
-
 .mako-bg__overlay {
   position: absolute;
   inset: 0;
   background-color: var(--mako-bg);
 }
 
-.mako-skip {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  padding: 0.5rem 0.875rem;
-  background: var(--mako-accent);
-  color: var(--mako-accent-fg);
-  border-radius: var(--mako-radius);
-  z-index: 10;
-}
-.mako-skip:focus {
-  left: 1rem;
-  top: 1rem;
-}
-
+/* Layout: one centered column, sized for phones first. */
 .mako-shell {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(1.5rem, 4vw, 3rem) 1.25rem;
+  padding: clamp(2rem, 6vw, 3.5rem) 1.25rem 1.5rem;
 }
 
 .mako-main {
   width: 100%;
-  max-width: 33rem;
+  max-width: 34rem;
   display: flex;
   flex-direction: column;
   gap: 2rem;
@@ -124,68 +134,21 @@ a {
 }
 .mako-empty__title {
   font-family: var(--mako-font-display, var(--mako-font-body));
-  font-size: 1.25rem;
+  font-size: 1.375rem;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 .mako-empty__hint {
-  color: var(--mako-fg-muted);
-  font-size: 0.9375rem;
-}
-
-.mako-login {
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 0.75rem;
-}
-.mako-login__title {
-  font-family: var(--mako-font-display, var(--mako-font-body));
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-.mako-login__sub {
-  color: var(--mako-fg-muted);
-  font-size: 0.9375rem;
-}
-.mako-login__form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  width: 100%;
-  max-width: 22rem;
-  margin-top: 0.5rem;
-  text-align: left;
-}
-.mako-login__label {
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  max-width: 26rem;
   color: var(--mako-fg-muted);
 }
-.mako-login__input {
-  width: 100%;
-  padding: 0.75rem 0.875rem;
-  font: inherit;
+.mako-empty__hint a {
   color: var(--mako-fg);
-  background: var(--mako-bg-elev);
-  border: 1px solid var(--mako-border);
-  border-radius: var(--mako-radius);
-}
-.mako-login__input:focus-visible {
-  outline: none;
-  border-color: var(--mako-ring);
-  box-shadow: 0 0 0 1px var(--mako-ring);
-}
-.mako-login__error {
-  color: #e06c6c;
-  font-size: 0.8125rem;
-}
-.mako-login__form .mako-btn {
-  margin-top: 0.25rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
+/* Profile */
 .mako-profile {
   display: flex;
   flex-direction: column;
@@ -193,50 +156,44 @@ a {
   text-align: center;
   gap: 0.5rem;
 }
-
 .mako-avatar {
-  width: 88px;
-  height: 88px;
+  width: 96px;
+  height: 96px;
+  margin-bottom: 0.5rem;
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid var(--mako-border-strong);
   background: var(--mako-bg-elev);
 }
-
 .mako-profile__tagline {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-style: var(--mako-tagline-style, normal);
-  letter-spacing: 0.01em;
   color: var(--mako-fg-muted);
 }
-
 .mako-profile__name {
   font-family: var(--mako-font-display, var(--mako-font-body));
   font-feature-settings: var(--mako-font-features-display, normal);
-  font-size: clamp(1.6rem, 7vw, 2.25rem);
+  font-size: clamp(1.625rem, 7vw, 2.25rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.1;
+  overflow-wrap: anywhere;
 }
-
 .mako-profile__bio {
   max-width: 30rem;
   color: var(--mako-fg-muted);
-  font-size: 0.9375rem;
   white-space: pre-line;
 }
 
+/* Sections */
 .mako-section {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
-
 .mako-section__title {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  font-weight: 600;
   color: var(--mako-fg-muted);
   padding-left: 0.125rem;
 }
@@ -249,7 +206,6 @@ a {
   gap: 0.625rem;
 }
 .mako-blocks--row {
-  flex-direction: row;
   flex-wrap: wrap;
   gap: 0.625rem;
   justify-content: center;
@@ -260,11 +216,13 @@ a {
   gap: 0.625rem;
 }
 
+/* Link rows: the main element of the page, so the largest tap target. */
 .mako-link {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.8125rem 0.9375rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 0.9375rem;
   background: var(--mako-bg-elev);
   border: 1px solid var(--mako-border);
   border-radius: var(--mako-radius);
@@ -274,13 +232,10 @@ a {
   background: var(--mako-bg-hover);
   border-color: var(--mako-border-strong);
 }
-
 .mako-link__icon {
   display: inline-flex;
   flex: 0 0 auto;
-  color: var(--mako-fg);
 }
-
 .mako-link__body {
   display: flex;
   flex-direction: column;
@@ -288,28 +243,25 @@ a {
   min-width: 0;
   flex: 1 1 auto;
 }
-
 .mako-link__label {
   font-weight: 500;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
-
 .mako-link__desc {
   font-size: 0.8125rem;
   color: var(--mako-fg-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
-
+/* The arrow tells visitors whether the link leaves the page (↗) or stays (›). */
 .mako-link__arrow {
   display: inline-flex;
   flex: 0 0 auto;
   color: var(--mako-fg-muted);
-  transition: color 140ms ease, transform 140ms ease;
+  transition: color 140ms ease;
 }
 .mako-link:hover .mako-link__arrow {
-  color: var(--mako-accent);
-  transform: translateX(2px);
+  color: var(--mako-fg);
 }
 
 .mako-iconrow {
@@ -320,7 +272,6 @@ a {
   justify-content: center;
   padding: 0;
 }
-
 .mako-iconbtn {
   display: inline-flex;
   align-items: center;
@@ -331,12 +282,11 @@ a {
   background: var(--mako-bg-elev);
   border: 1px solid var(--mako-border);
   border-radius: var(--mako-radius);
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 .mako-iconbtn:hover {
   background: var(--mako-bg-hover);
   border-color: var(--mako-border-strong);
-  color: var(--mako-accent);
 }
 
 .mako-btn {
@@ -344,17 +294,16 @@ a {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.6875rem 1.125rem;
+  min-height: 44px;
+  padding: 0.625rem 1.125rem;
   font-weight: 500;
-  font-size: 0.9375rem;
   border-radius: var(--mako-radius);
   border: 1px solid transparent;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
 .mako-btn__icon {
   display: inline-flex;
 }
-
 .mako-btn--solid {
   background: var(--mako-accent);
   color: var(--mako-accent-fg);
@@ -363,27 +312,18 @@ a {
 .mako-btn--solid:hover {
   filter: brightness(1.06);
 }
-
 .mako-btn--outline {
-  background: transparent;
   color: var(--mako-fg);
   border-color: var(--mako-border-strong);
 }
-.mako-btn--outline:hover {
-  background: var(--mako-bg-hover);
-}
-
-.mako-btn--ghost {
-  background: transparent;
-  color: var(--mako-fg);
-}
+.mako-btn--outline:hover,
 .mako-btn--ghost:hover {
   background: var(--mako-bg-hover);
 }
-
-.mako-blocks--stack > .mako-btn,
-.mako-blocks--stack > .bld-block .mako-btn,
-.mako-blocks--grid > .bld-block .mako-btn {
+.mako-btn--ghost {
+  color: var(--mako-fg);
+}
+.mako-blocks--stack > .mako-btn {
   width: 100%;
 }
 
@@ -405,6 +345,7 @@ h4.mako-heading {
 .mako-text {
   color: var(--mako-fg-muted);
   white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .mako-divider {
@@ -447,15 +388,21 @@ h4.mako-heading {
   height: 100%;
   border: 0;
 }
-.mako-embed--spotify .mako-embed__frame {
-
-  min-height: 80px;
+.mako-embed--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  font-size: 0.875rem;
+  color: var(--mako-fg-muted);
+  text-align: center;
 }
 
+/* Footer */
 .mako-footer {
   width: 100%;
-  max-width: 33rem;
-  margin-top: 2.5rem;
+  max-width: 34rem;
+  margin-top: 3rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--mako-border);
   display: flex;
@@ -466,31 +413,29 @@ h4.mako-heading {
   font-size: 0.8125rem;
   color: var(--mako-fg-muted);
 }
-
 .mako-footer__links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
   justify-content: center;
 }
-.mako-footer__links a {
-  color: var(--mako-fg-muted);
+.mako-footer__links .mako-footer__link {
+  display: inline-block;
+  padding: 0.375rem 0;
   transition: color 140ms ease;
 }
-.mako-footer__links a:hover {
+.mako-footer__links .mako-footer__link:hover {
   color: var(--mako-fg);
 }
-
-.mako-footer__credit a {
+.mako-footer__credit .mako-footer__link {
   color: var(--mako-fg);
   border-bottom: 1px solid var(--mako-border-strong);
 }
-.mako-footer__credit a:hover {
-  color: var(--mako-accent);
-  border-color: var(--mako-accent);
+.mako-footer__credit .mako-footer__link:hover {
+  border-color: var(--mako-fg);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 48rem) {
   .mako-main,
   .mako-footer {
     max-width: 40rem;
@@ -503,10 +448,10 @@ h4.mako-heading {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
   }
 }
 
+/* Old editor, until the new one replaces it. */
 .bld {
   --bld-bg: #0b0c0e;
   --bld-panel: #141518;

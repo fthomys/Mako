@@ -3,7 +3,7 @@ import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { site } from "@/db/schema";
-import type { SiteConfig, Section } from "./types";
+import type { SiteConfig } from "./types";
 
 export const EMPTY_CONFIG: SiteConfig = {
   profile: { name: "" },
@@ -33,13 +33,6 @@ export async function saveSiteConfig(config: SiteConfig): Promise<void> {
 
 export function isEmpty(config: SiteConfig): boolean {
   return !config.profile?.name && (!config.sections || config.sections.length === 0);
-}
-
-export function sectionsOf(config: SiteConfig): Section[] {
-  if (!Array.isArray(config.sections)) return [];
-  return config.sections.filter(
-    (s): s is Section => Boolean(s) && Array.isArray(s.blocks),
-  );
 }
 
 export function siteUrlFromConfig(config: SiteConfig): string | undefined {

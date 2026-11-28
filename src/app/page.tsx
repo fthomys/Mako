@@ -1,10 +1,8 @@
-import { Background } from "@/components/Background";
-import { Profile } from "@/components/Profile";
-import { Section } from "@/components/Section";
-import { Footer } from "@/components/Footer";
-import { getSiteConfig, sectionsOf, isEmpty } from "@/lib/site";
 import { preload } from "react-dom";
-import { resolveThemeFromConfig, sanitizeCss, themeCss, preloadFontFiles } from "@/lib/theme";
+import { PageView, ThemeStyles } from "@/components/page/PageView";
+import { getSiteConfig, isEmpty } from "@/lib/site";
+import { resolveThemeFromConfig, preloadFontFiles } from "@/lib/theme";
+import { resolveIconData } from "@/lib/icons";
 import { buildJsonLd, buildMetadata, buildViewport } from "@/lib/metadata";
 
 export const dynamic = "force-dynamic";
@@ -28,47 +26,29 @@ export default async function Page() {
   if (isEmpty(config)) {
     return (
       <>
-        <style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} />
-        <Background theme={theme} />
+        <ThemeStyles theme={theme} />
         <div className="mako-shell">
           <main id="main" className="mako-main mako-empty">
-            <p className="mako-empty__title">Nothing here yet</p>
-            <p className="mako-empty__hint">This Mako page has not been set up.</p>
+            <h1 className="mako-empty__title">This page is empty</h1>
+            <p className="mako-empty__hint">
+              If it is yours, <a href="/login">log in</a> with your admin key to add a profile and links.
+            </p>
           </main>
         </div>
       </>
     );
   }
 
-  const pageSections = sectionsOf(config);
-  const jsonLd = buildJsonLd(config);
-  const customCss = sanitizeCss(config.theme?.customCss);
-
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} />
+      <ThemeStyles theme={theme} customCss={config.theme?.customCss} />
       <a className="mako-skip" href="#main">
-        Skip to content
+        Skip to links
       </a>
-
-      {customCss ? <style dangerouslySetInnerHTML={{ __html: customCss }} /> : null}
-
-      <Background theme={theme} />
-
-      <div className="mako-shell">
-        <main id="main" className="mako-main">
-          <Profile profile={config.profile} />
-          {pageSections.map((section, i) => (
-            <Section key={i} section={section} brandColors={theme.brandColors} />
-          ))}
-        </main>
-
-        <Footer footer={config.footer} />
-      </div>
-
+      <PageView config={config} theme={theme} icon={resolveIconData} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd(config)).replace(/</g, "\\u003c") }}
       />
     </>
   );

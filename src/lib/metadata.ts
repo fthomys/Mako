@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { SiteConfig } from "./types";
-import { siteUrlFromConfig, absoluteUrl, sectionsOf } from "./site";
+import { siteUrlFromConfig, absoluteUrl } from "./site";
+import { sectionsOf } from "./blocks";
 import { resolveThemeFromConfig } from "./theme";
 import { isExternal } from "./url";
 

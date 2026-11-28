@@ -5,14 +5,12 @@ interface IconGlyphProps {
   size?: number;
 
   brandColor?: boolean;
-  className?: string;
 }
 
-export function IconGlyph({ data, size = 20, brandColor = false, className }: IconGlyphProps) {
+export function IconGlyph({ data, size = 20, brandColor = false }: IconGlyphProps) {
   if (data.kind === "generic" && data.paths) {
     return (
       <svg
-        className={className}
         width={size}
         height={size}
         viewBox="0 0 24 24"
@@ -34,7 +32,6 @@ export function IconGlyph({ data, size = 20, brandColor = false, className }: Ic
   if (data.kind === "brand" && data.path) {
     return (
       <svg
-        className={className}
         width={size}
         height={size}
         viewBox="0 0 24 24"

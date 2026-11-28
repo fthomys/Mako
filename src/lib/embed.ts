@@ -1,5 +1,7 @@
 import type { EmbedBlock } from "./types";
 
+export const PROVIDER_LABEL: Record<EmbedBlock["provider"], string> = { youtube: "YouTube", spotify: "Spotify" };
+
 export interface EmbedInfo {
   src: string;
   title: string;
