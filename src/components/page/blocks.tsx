@@ -10,6 +10,8 @@ export type IconLookup = (name: string) => IconData | null;
 
 /** Glyphs the page draws on its own, as opposed to icons the owner picks. */
 const GLYPH = { external: "arrow-up-right", internal: "chevron-right" };
+/** Resolved up front by the editor so the preview can draw them. */
+export const PAGE_ICONS = Object.values(GLYPH);
 
 export interface RenderContext {
   icon: IconLookup;

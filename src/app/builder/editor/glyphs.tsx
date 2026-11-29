@@ -1,6 +1,27 @@
-// Glyphs drawn for Mako itself.
+import type { BlockType } from "../types";
+
+// Small hand-drawn glyphs for the editor. Square caps and a 2px stroke so they
+// read at 16px; each one depicts what it labels.
 
 type P = { size?: number };
+
+function Svg({ size = 16, children, fill = false }: P & { children: React.ReactNode; fill?: boolean }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill={fill ? "currentColor" : "none"}
+      stroke={fill ? "none" : "currentColor"}
+      strokeWidth={2}
+      strokeLinecap="square"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {children}
+    </svg>
+  );
+}
 
 /** The Mako mark: a fin on the waterline, same as the favicon. */
 export function FinMark({ size = 22 }: P) {
@@ -10,4 +31,103 @@ export function FinMark({ size = 22 }: P) {
       <rect x="13" y="46" width="38" height="4.5" rx="2.25" fill="currentColor" opacity="0.55" />
     </svg>
   );
+}
+
+export function GripGlyph() {
+  return (
+    <Svg fill>
+      <rect x="4" y="2" width="3" height="3" />
+      <rect x="9" y="2" width="3" height="3" />
+      <rect x="4" y="6.5" width="3" height="3" />
+      <rect x="9" y="6.5" width="3" height="3" />
+      <rect x="4" y="11" width="3" height="3" />
+      <rect x="9" y="11" width="3" height="3" />
+    </Svg>
+  );
+}
+
+export function ChevronGlyph() {
+  return (
+    <Svg>
+      <path d="M4 6l4 4 4-4" />
+    </Svg>
+  );
+}
+
+export function WarnGlyph() {
+  return (
+    <Svg size={14}>
+      <path d="M8 2L14.5 13.5H1.5z" strokeLinejoin="round" strokeWidth={1.6} />
+      <path d="M8 6.5v3" strokeWidth={1.6} />
+      <path d="M8 11.5v0.5" strokeWidth={1.6} />
+    </Svg>
+  );
+}
+
+export function CloseGlyph() {
+  return (
+    <Svg>
+      <path d="M4 4l8 8M12 4l-8 8" />
+    </Svg>
+  );
+}
+
+export function TypeGlyph({ type }: { type: BlockType }) {
+  switch (type) {
+    case "link":
+      return (
+        <Svg>
+          <path d="M7 9l2-2" />
+          <path d="M8.5 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1" />
+          <path d="M7.5 11.5l-1 1A2.5 2.5 0 0 1 3 9l1-1" />
+        </Svg>
+      );
+    case "heading":
+      return (
+        <Svg>
+          <path d="M3.5 3v10M12.5 3v10M3.5 8h9" />
+        </Svg>
+      );
+    case "text":
+      return (
+        <Svg>
+          <path d="M2.5 4h11M2.5 8h11M2.5 12h7" />
+        </Svg>
+      );
+    case "button":
+      return (
+        <Svg>
+          <rect x="1.5" y="4.5" width="13" height="7" rx="2" strokeWidth={1.75} />
+        </Svg>
+      );
+    case "iconRow":
+      return (
+        <Svg fill>
+          <circle cx="3" cy="8" r="2" />
+          <circle cx="8" cy="8" r="2" />
+          <circle cx="13" cy="8" r="2" />
+        </Svg>
+      );
+    case "image":
+      return (
+        <Svg>
+          <rect x="2" y="3" width="12" height="10" strokeWidth={1.75} />
+          <path d="M2.5 12l4-4 3 3 2-2 2.5 2.5" strokeWidth={1.5} />
+        </Svg>
+      );
+    case "embed":
+      return (
+        <Svg fill>
+          <path d="M4.5 2.5l9 5.5-9 5.5z" />
+        </Svg>
+      );
+    case "divider":
+      return (
+        <Svg>
+          <path d="M1.5 8h13" />
+        </Svg>
+      );
+    default:
+      return null;
+  }
 }

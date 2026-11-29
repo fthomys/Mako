@@ -18,6 +18,27 @@ export function safeHref(url: string | undefined): string | undefined {
   return undefined;
 }
 
+/** Turns what people paste ("github.com/me", "me@site.org") into a usable URL. */
+export function normalizeUrl(input: string): string {
+  const u = input.trim();
+  if (!u) return "";
+  if (/^[a-z][a-z0-9+.-]*:/i.test(u) || /^[/#?]/.test(u)) return u;
+  if (/^[^\s@/]+@[^\s@/]+\.[a-z]{2,}$/i.test(u)) return `mailto:${u}`;
+  if (/^\+?[\d\s()-]{6,}$/.test(u)) return `tel:${u.replace(/[\s()-]/g, "")}`;
+  if (/^[^\s/]+\.[a-z]{2,}/i.test(u)) return `https://${u}`;
+  return u;
+}
+
+/** Short readable form for list rows: "github.com/me" instead of the full URL. */
+export function displayUrl(url: string): string {
+  return url
+    .trim()
+    .replace(/^https?:\/\/(www\.)?/i, "")
+    .replace(/^mailto:/i, "")
+    .replace(/^tel:/i, "")
+    .replace(/\/$/, "");
+}
+
 export function humanize(value: string): string {
   const cleaned = value.replace(/[-_]/g, " ").trim();
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);

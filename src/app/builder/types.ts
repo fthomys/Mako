@@ -1,8 +1,14 @@
-import type { SiteConfig, Section, Block, SectionLayout } from "@/lib/types";
+import { BLOCK_ID, type SiteConfig, type Block, type SectionLayout } from "@/lib/types";
+import { PROVIDER_LABEL } from "@/lib/embed";
+import { plural } from "@/lib/format";
+import { displayUrl } from "@/lib/url";
 
-export type EditBlock = Block & { _id: string };
+/** A block in the editor always has its id; saved pages from before ids get one on load. */
+export type EditBlock = Block & { id: string };
+export type BlockType = Block["type"];
 
 export interface EditSection {
+  /** Editor-only key for lists and drag and drop. Not saved. */
   _id: string;
   title?: string;
   layout?: SectionLayout;
@@ -17,13 +23,24 @@ export interface EditConfig {
   sections: EditSection[];
 }
 
-let counter = 0;
+/**
+ * Random 12-character id. Block ids are saved with the page; section ids only
+ * live in the editor.
+ * getRandomValues works on plain-http LAN installs, unlike randomUUID.
+ */
 export function uid(): string {
-  counter += 1;
-  return `u${Date.now().toString(36)}-${counter}`;
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** Gives every block and social icon a unique id, keeping the ones it already has. */
 export function withIds(config: SiteConfig): EditConfig {
+  const seen = new Set<string>();
+  const keep = (id: string | undefined) => {
+    const next = id && BLOCK_ID.test(id) && !seen.has(id) ? id : uid();
+    seen.add(next);
+    return next;
+  };
   return {
     profile: config.profile ?? { name: "" },
     seo: config.seo,
@@ -33,7 +50,11 @@ export function withIds(config: SiteConfig): EditConfig {
       _id: uid(),
       title: s.title,
       layout: s.layout,
-      blocks: (s.blocks ?? []).map((b) => ({ ...(b as Block), _id: uid() })),
+      blocks: (s.blocks ?? []).map((b): EditBlock => {
+        const block = { ...b, id: keep(b.id) };
+        if (block.type === "iconRow") block.items = (block.items ?? []).map((it) => ({ ...it, id: keep(it.id) }));
+        return block;
+      }),
     })),
   };
 }
@@ -44,90 +65,98 @@ export function stripIds(edit: EditConfig): SiteConfig {
     seo: edit.seo,
     theme: edit.theme,
     footer: edit.footer,
-    sections: edit.sections.map((s) => ({
-      title: s.title,
-      layout: s.layout,
-      blocks: s.blocks.map((b) => {
-        const copy = { ...b } as Partial<EditBlock>;
-        delete copy._id;
-        return copy as Block;
-      }),
-    })),
+    sections: edit.sections.map(({ _id: _key, ...section }) => section),
   };
+}
+
+export function sectionLabel(section: Pick<EditSection, "title">, index: number): string {
+  return section.title?.trim() || `Section ${index + 1}`;
 }
 
 export function collectIconNames(config: EditConfig | SiteConfig): string[] {
   const names = new Set<string>();
   for (const s of config.sections) {
     for (const b of s.blocks) {
-      if (b.type === "link" && b.icon) names.add(b.icon);
-      if (b.type === "button" && b.icon) names.add(b.icon);
+      if ((b.type === "link" || b.type === "button") && b.icon) names.add(b.icon);
       if (b.type === "iconRow") for (const it of b.items ?? []) if (it.icon) names.add(it.icon);
     }
   }
   return [...names];
 }
 
-export const BLOCK_TYPES: Array<{ type: Block["type"]; label: string }> = [
+export const BLOCK_TYPES: Array<{ type: BlockType; label: string }> = [
   { type: "link", label: "Link" },
-  { type: "button", label: "Button" },
-  { type: "iconRow", label: "Icon row" },
-  { type: "heading", label: "Heading" },
+  { type: "heading", label: "Header" },
   { type: "text", label: "Text" },
+  { type: "button", label: "Button" },
+  { type: "iconRow", label: "Social icons" },
   { type: "image", label: "Image" },
-  { type: "embed", label: "Embed" },
+  { type: "embed", label: "YouTube or Spotify" },
   { type: "divider", label: "Divider" },
 ];
 
-export function newBlock(type: Block["type"]): EditBlock {
-  const _id = uid();
+export const TYPE_LABEL = Object.fromEntries(BLOCK_TYPES.map((t) => [t.type, t.label])) as Record<BlockType, string>;
+
+export function newBlock(type: BlockType): EditBlock {
+  const id = uid();
   switch (type) {
     case "link":
-      return { _id, type: "link", label: "New link", url: "https://" };
+      return { id, type, label: "", url: "" };
     case "button":
-      return { _id, type: "button", label: "Button", url: "https://", variant: "solid" };
+      return { id, type, label: "", url: "", variant: "solid" };
     case "iconRow":
-      return { _id, type: "iconRow", items: [{ icon: "github", url: "https://" }] };
+      return { id, type, items: [{ id: uid(), icon: "", url: "" }] };
     case "heading":
-      return { _id, type: "heading", text: "Heading", level: 2 };
+      return { id, type, text: "", level: 2 };
     case "text":
-      return { _id, type: "text", content: "Some text." };
+      return { id, type, content: "" };
     case "image":
-      return { _id, type: "image", src: "", alt: "" };
+      return { id, type, src: "", alt: "" };
     case "embed":
-      return { _id, type: "embed", provider: "youtube", url: "" };
+      return { id, type, provider: "youtube", url: "" };
     case "divider":
-    default:
-      return { _id, type: "divider" };
+      return { id, type };
   }
 }
 
-export function newSection(): EditSection {
-  return { _id: uid(), title: "Section", layout: "stack", blocks: [] };
+export function newSection(title = ""): EditSection {
+  return { _id: uid(), title, layout: "stack", blocks: [] };
 }
 
-export type Selection =
-  | { kind: "profile" }
-  | { kind: "theme" }
-  | { kind: "footer" }
-  | { kind: "seo" }
-  | { kind: "section"; si: number }
-  | { kind: "block"; si: number; bi: number }
-  | null;
+/** The main line of a block's row in the editor list. */
+export function blockTitle(block: Block): string {
+  switch (block.type) {
+    case "link":
+    case "button":
+      return block.label?.trim() || "Untitled";
+    case "heading":
+      return block.text?.trim() || "Empty header";
+    case "text":
+      return block.content?.trim().split("\n")[0] || "Empty text";
+    case "iconRow": {
+      const n = (block.items ?? []).filter((i) => i.icon).length;
+      return `${n} ${plural(n, "icon")}`;
+    }
+    case "image":
+      return block.caption?.trim() || block.alt?.trim() || "Image";
+    case "embed":
+      return block.title?.trim() || PROVIDER_LABEL[block.provider];
+    case "divider":
+      return "Divider";
+  }
+}
 
-export interface BuilderApi {
-  select: (sel: Selection) => void;
-  patchProfile: (patch: Record<string, unknown>) => void;
-  patchSeo: (patch: Record<string, unknown>) => void;
-  patchTheme: (patch: Record<string, unknown>) => void;
-  patchBackground: (patch: Record<string, unknown>) => void;
-  patchFooter: (patch: Record<string, unknown>) => void;
-  patchSection: (si: number, patch: Partial<EditSection>) => void;
-  patchBlock: (si: number, bi: number, patch: Record<string, unknown>) => void;
-  addSection: () => void;
-  removeSection: (si: number) => void;
-  addBlock: (si: number, type: Block["type"]) => void;
-  removeBlock: (si: number, bi: number) => void;
-  moveSection: (from: number, to: number) => void;
-  moveBlock: (si: number, from: number, to: number) => void;
+/** The small second line: what kind of block, and where it points. */
+export function blockMeta(block: Block): string {
+  const kind = TYPE_LABEL[block.type];
+  switch (block.type) {
+    case "link":
+    case "button":
+    case "embed":
+      return block.url ? `${kind} · ${displayUrl(block.url)}` : kind;
+    case "iconRow":
+      return `${kind} · ${(block.items ?? []).map((i) => i.icon).filter(Boolean).join(", ") || "none yet"}`;
+    default:
+      return kind;
+  }
 }

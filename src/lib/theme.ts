@@ -328,7 +328,7 @@ export function resolveThemeFromConfig(config: SiteConfig): ResolvedTheme {
   return resolveTheme(config.theme);
 }
 
-export function themeToVars(resolved: ResolvedTheme): Record<string, string> {
+function themeToVars(resolved: ResolvedTheme): Record<string, string> {
   const t = resolved.tokens;
   return {
     "--mako-bg": t.bg,
