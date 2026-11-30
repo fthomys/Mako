@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { BLOCK_ID, type SiteConfig } from "@/lib/types";
 import type { IconData } from "@/lib/icons";
 import { PAGE_ICONS } from "@/components/page/blocks";
@@ -53,7 +53,8 @@ function PublishButton({ state, onPublish, className = "" }: { state: SaveState;
       className={`b-btn b-btn--primary ${className}`}
       onClick={onPublish}
       disabled={state === "clean" || state === "saving"}
-      title="Publish to your live page"
+      aria-keyshortcuts="Control+S Meta+S"
+      title="Publish to your live page (Ctrl+S)"
     >
       {state === "saving" ? "Publishing…" : "Publish"}
     </button>
@@ -121,6 +122,18 @@ export function Builder({
       setSaving(false);
     }
   }, [savedShape, saving, snapshot, markSaved]);
+
+  const onSaveShortcut = useEffectEvent(() => publish());
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        onSaveShortcut();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     if (!reveal || tab !== "page") return;
