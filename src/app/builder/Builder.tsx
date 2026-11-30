@@ -10,6 +10,7 @@ import { collectIconNames, stripIds } from "./types";
 import { useEditor } from "./editor/useEditor";
 import { PageTab } from "./editor/PageTab";
 import { DesignTab } from "./editor/DesignTab";
+import { SettingsTab } from "./editor/SettingsTab";
 import { Preview } from "./editor/Preview";
 import { IconDatalist } from "./editor/fields";
 import { FinMark } from "./editor/glyphs";
@@ -17,6 +18,7 @@ import { FinMark } from "./editor/glyphs";
 const TABS = [
   { id: "page", label: "Page" },
   { id: "design", label: "Design" },
+  { id: "settings", label: "Settings" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -247,8 +249,10 @@ export function Builder({
               nameRef={nameRef}
               announce={setAnnouncement}
             />
-          ) : (
+          ) : tab === "design" ? (
             <DesignTab config={config} actions={actions} />
+          ) : (
+            <SettingsTab config={config} actions={actions} />
           )}
         </main>
 
