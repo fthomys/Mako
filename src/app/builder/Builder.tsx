@@ -76,6 +76,7 @@ export function Builder({
   const [reveal, setReveal] = useState<{ id: string; focus: boolean } | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -143,6 +144,12 @@ export function Builder({
   }, [dirty]);
 
   useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 8000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  useEffect(() => {
     if (!reveal || tab !== "page") return;
     const row = document.getElementById(`row-${reveal.id}`);
     if (!row) return;
@@ -154,6 +161,7 @@ export function Builder({
   }, [reveal, tab]);
 
   const requestReveal = useCallback((id: string, focus: boolean) => setReveal({ id, focus }), []);
+  const onRemoved = useCallback((message: string) => setToast({ id: Date.now(), message }), []);
 
   // Focus moves only after the re-render that lifts `inert` from the editor.
   const pendingFocus = useRef<"toggle" | "name" | null>(null);
@@ -265,6 +273,7 @@ export function Builder({
               openId={openId}
               setOpenId={setOpenId}
               reveal={requestReveal}
+              onRemoved={onRemoved}
               lookupIcon={lookupIcon}
               nameRef={nameRef}
               announce={setAnnouncement}
@@ -294,6 +303,24 @@ export function Builder({
         <PublishButton state={saveState} onPublish={publish} />
       </div>
 
+      <div className="b-toast-region" role="status">
+        {toast ? (
+          <div className="b-toast" key={toast.id}>
+            <span>{toast.message}.</span>
+            <button
+              type="button"
+              className="b-btn b-btn--quiet"
+              onClick={() => {
+                actions.undoRemove();
+                setToast(null);
+                setAnnouncement("Restored.");
+              }}
+            >
+              Undo
+            </button>
+          </div>
+        ) : null}
+      </div>
       <p className="b-sr" aria-live="polite">
         {announcement}
       </p>

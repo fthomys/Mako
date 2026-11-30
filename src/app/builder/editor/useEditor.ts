@@ -19,10 +19,15 @@ function locate(config: EditConfig, blockId: string): BlockLocation | null {
   return null;
 }
 
+type Removed =
+  | { kind: "block"; block: EditBlock; sectionId: string; index: number }
+  | { kind: "section"; section: EditSection; index: number };
+
 export function useEditor(initial: SiteConfig) {
   const [config, setConfig] = useState<EditConfig>(() => withIds(initial));
   const [dirty, setDirty] = useState(false);
   const revision = useRef(0);
+  const lastRemoved = useRef<Removed | null>(null);
 
   const update = useCallback((fn: (prev: EditConfig) => EditConfig) => {
     revision.current += 1;
@@ -55,6 +60,7 @@ export function useEditor(initial: SiteConfig) {
         update((p) => {
           const index = p.sections.findIndex((s) => s._id === id);
           if (index === -1) return p;
+          lastRemoved.current = { kind: "section", section: p.sections[index], index };
           return { ...p, sections: p.sections.filter((s) => s._id !== id) };
         }),
       moveSection: (from: number, to: number) => update((p) => ({ ...p, sections: arrayMove(p.sections, from, to) })),
@@ -81,6 +87,7 @@ export function useEditor(initial: SiteConfig) {
         update((p) => {
           const loc = locate(p, id);
           if (!loc) return p;
+          lastRemoved.current = { kind: "block", block: loc.block, sectionId: loc.section._id, index: loc.bi };
           return {
             ...p,
             sections: p.sections.map((s) => (s === loc.section ? { ...s, blocks: s.blocks.filter((b) => b.id !== id) } : s)),
@@ -116,6 +123,30 @@ export function useEditor(initial: SiteConfig) {
           };
         }),
 
+      /** Puts back the last deleted block or section where it was. */
+      undoRemove: () => {
+        const removed = lastRemoved.current;
+        if (!removed) return;
+        lastRemoved.current = null;
+        update((p) => {
+          if (removed.kind === "section") {
+            const sections = [...p.sections];
+            sections.splice(Math.min(removed.index, sections.length), 0, removed.section);
+            return { ...p, sections };
+          }
+          const target = p.sections.find((s) => s._id === removed.sectionId) ?? p.sections[0];
+          if (!target) return { ...p, sections: [{ ...newSection(), blocks: [removed.block] }] };
+          return {
+            ...p,
+            sections: p.sections.map((s) => {
+              if (s !== target) return s;
+              const blocks = [...s.blocks];
+              blocks.splice(Math.min(removed.index, blocks.length), 0, removed.block);
+              return { ...s, blocks };
+            }),
+          };
+        });
+      },
     }),
     [update, mapSections],
   );

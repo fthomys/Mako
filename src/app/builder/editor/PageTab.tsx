@@ -39,6 +39,7 @@ interface Props {
   setOpenId: Dispatch<SetStateAction<string | null>>;
   /** Ask the editor to scroll to (and optionally focus) a row after it renders. */
   reveal: (id: string, focus: boolean) => void;
+  onRemoved: (message: string) => void;
   lookupIcon: (name: string) => Promise<string | undefined>;
   nameRef: Ref<HTMLInputElement>;
   announce: (message: string) => void;
@@ -82,7 +83,7 @@ function announcementsFor(name: (id: UniqueIdentifier) => string, ids: UniqueIde
 }
 
 export function PageTab(props: Props) {
-  const { config, actions, nameRef, setOpenId, reveal } = props;
+  const { config, actions, nameRef, setOpenId, reveal, onRemoved } = props;
   const sensors = useSortSensors();
   const sectionIds = config.sections.map((s) => s._id);
   const sectionName = (id: UniqueIdentifier) => {
@@ -99,7 +100,13 @@ export function PageTab(props: Props) {
     },
     [actions, setOpenId, reveal],
   );
-  const onDelete = useCallback((id: string) => actions.removeBlock(id), [actions]);
+  const onDelete = useCallback(
+    (id: string, title: string) => {
+      actions.removeBlock(id);
+      onRemoved(`Deleted “${title}”`);
+    },
+    [actions, onRemoved],
+  );
   const handlers: RowHandlers = { onToggle, onDuplicate, onDelete };
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {
@@ -281,6 +288,7 @@ function SectionGroup({
   actions,
   icons,
   openId,
+  onRemoved,
   onToggle,
   onDelete,
   onDuplicate,
@@ -338,7 +346,10 @@ function SectionGroup({
           type="button"
           className="b-btn b-btn--quiet b-btn--danger"
           aria-label={`Delete section “${name}”`}
-          onClick={() => actions.removeSection(section._id)}
+          onClick={() => {
+            actions.removeSection(section._id);
+            onRemoved(`Deleted section “${name}”`);
+          }}
         >
           Delete
         </button>
