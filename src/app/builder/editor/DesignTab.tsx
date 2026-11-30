@@ -3,9 +3,11 @@
 import { useState } from "react";
 import type { BackgroundKind, ColorOverrides, FontName } from "@/lib/types";
 import { FONTS, PRESETS, PRESET_OPTIONS, fontStack, resolveTheme } from "@/lib/theme";
+import { contrastRatio } from "@/lib/contrast";
 import type { EditConfig } from "../types";
 import type { EditorActions } from "./useEditor";
 import { AssetInput, ColorInput, RangeInput, Segmented, SelectInput, Switch, TextArea } from "./fields";
+import { WarnGlyph } from "./glyphs";
 
 const FONT_OPTIONS = (Object.keys(FONTS) as FontName[]).map((f) => ({ value: f, label: f }));
 
@@ -50,6 +52,14 @@ export function DesignTab({ config, actions }: { config: EditConfig; actions: Ed
     if (!value) delete next[key];
     actions.patchTheme({ colors: Object.keys(next).length ? next : undefined });
   };
+
+  const checks: Array<{ label: string; fg: string; bg: string }> = [
+    { label: "Text on background", fg: t.fg, bg: t.bg },
+    { label: "Secondary text on background", fg: t.fgMuted, bg: t.bg },
+    { label: "Text on links", fg: t.fg, bg: t.bgElev },
+    { label: "Secondary text on links", fg: t.fgMuted, bg: t.bgElev },
+    { label: "Text on accent", fg: t.accentFg, bg: t.accent },
+  ];
 
   return (
     <div className="b-stack">
@@ -188,6 +198,30 @@ export function DesignTab({ config, actions }: { config: EditConfig; actions: Ed
                 />
               ))}
             </div>
+            <ul className="b-checks" aria-label="Readability">
+              {checks.map((c) => {
+                const r = contrastRatio(c.fg, c.bg);
+                const ok = r !== null && r >= 4.5;
+                return (
+                  <li key={c.label} className="b-check" data-ok={ok || undefined}>
+                    <span className="b-check__sample" style={{ color: c.fg, background: c.bg }} aria-hidden="true">
+                      Aa
+                    </span>
+                    <span>{c.label}</span>
+                    <span className="b-check__ratio">
+                      {r === null ? "?" : `${r.toFixed(1)}:1`}{" "}
+                      {ok ? (
+                        "readable"
+                      ) : (
+                        <span className="b-check__bad">
+                          <WarnGlyph /> too low, aim for 4.5:1
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
           </>
         ) : null}
       </section>
