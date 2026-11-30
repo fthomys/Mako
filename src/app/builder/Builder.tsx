@@ -136,6 +136,13 @@ export function Builder({
   }, []);
 
   useEffect(() => {
+    if (!dirty) return;
+    const onUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", onUnload);
+    return () => window.removeEventListener("beforeunload", onUnload);
+  }, [dirty]);
+
+  useEffect(() => {
     if (!reveal || tab !== "page") return;
     const row = document.getElementById(`row-${reveal.id}`);
     if (!row) return;
