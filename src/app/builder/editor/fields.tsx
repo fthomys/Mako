@@ -4,6 +4,7 @@ import { useId, useRef, useState, type ReactNode, type Ref } from "react";
 import { IconGlyph } from "@/components/IconGlyph";
 import type { IconData } from "@/lib/icons";
 import { COMMON_ICONS, normalizeUrl, safeHref } from "@/lib/url";
+import { isHexColor } from "@/lib/contrast";
 import { uploadAsset } from "../actions";
 
 export type IconMap = Record<string, IconData | null>;
@@ -269,6 +270,103 @@ export function Switch({
       {hint ? (
         <p id={`${id}-hint`} className="b-hint b-switchfield__hint">
           {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+export function RangeInput({
+  label,
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  format,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  min: number;
+  max: number;
+  step?: number;
+  format: (v: number) => string;
+}) {
+  const id = useId();
+  return (
+    <div className="b-field">
+      <div className="b-field__row">
+        <label className="b-label" htmlFor={id}>
+          {label}
+        </label>
+        <output className="b-output" htmlFor={id}>
+          {format(value)}
+        </output>
+      </div>
+      <input
+        id={id}
+        className="b-range"
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-valuetext={format(value)}
+      />
+    </div>
+  );
+}
+
+export function ColorInput({
+  label,
+  value,
+  fallback,
+  onChange,
+}: {
+  label: string;
+  value: string | undefined;
+  fallback: string;
+  onChange: (v: string | undefined) => void;
+}) {
+  const id = useId();
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? value ?? "";
+  const invalid = shown !== "" && !isHexColor(shown);
+  return (
+    <div className="b-field b-color">
+      <label className="b-label" htmlFor={id}>
+        {label}
+      </label>
+      <div className="b-color__row">
+        <input
+          type="color"
+          className="b-color__swatch"
+          value={isHexColor(value) ? value : fallback}
+          onChange={(e) => onChange(e.target.value)}
+          aria-label={`${label}, color picker`}
+        />
+        <input
+          id={id}
+          className="b-input b-input--mono"
+          value={shown}
+          placeholder={fallback}
+          spellCheck={false}
+          onChange={(e) => {
+            const v = e.target.value.trim();
+            setDraft(v);
+            if (v === "") onChange(undefined);
+            else if (isHexColor(v)) onChange(v);
+          }}
+          onBlur={() => setDraft(null)}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? `${id}-error` : undefined}
+        />
+      </div>
+      {invalid ? (
+        <p id={`${id}-error`} className="b-error">
+          Use six-digit hex, like {fallback}
         </p>
       ) : null}
     </div>

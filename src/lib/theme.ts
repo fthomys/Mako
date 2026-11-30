@@ -7,18 +7,8 @@ import type {
   ThemePreset,
 } from "./types";
 
-export interface ThemeTokens {
-  bg: string;
-  bgElev: string;
-  bgHover: string;
-  fg: string;
-  fgMuted: string;
-  border: string;
-  borderStrong: string;
-  accent: string;
-  accentFg: string;
-  ring: string;
-
+/** Every color a theme sets; custom colors override them one by one. */
+export interface ThemeTokens extends Required<ColorOverrides> {
   radius: number;
 
   scheme: "dark" | "light";
@@ -185,6 +175,18 @@ export const PRESETS: Record<ThemePreset, ThemeTokens> = {
 
 export const DEFAULT_PRESET: ThemePreset = "midnight";
 
+/** Order and names for the theme picker. "custom" is reached by overriding colors. */
+export const PRESET_OPTIONS: Array<{ id: Exclude<ThemePreset, "custom">; label: string }> = [
+  { id: "midnight", label: "Midnight" },
+  { id: "paper", label: "Paper" },
+  { id: "sandstone", label: "Sandstone" },
+  { id: "mono", label: "Mono" },
+  { id: "noir", label: "Noir" },
+  { id: "ember", label: "Ember" },
+  { id: "moss", label: "Moss" },
+  { id: "terminal", label: "Terminal" },
+];
+
 type FontCategory = "mono" | "serif" | "sans";
 
 interface FontFace {
@@ -272,6 +274,8 @@ export function fontStack(name: FontName): string {
 }
 
 export interface ResolvedTheme {
+  /** The preset the tokens start from, after falling back for unknown names. */
+  preset: ThemePreset;
   tokens: ThemeTokens;
   bodyFont: FontName;
   displayFont: FontName;
@@ -314,6 +318,7 @@ export function resolveTheme(theme: ThemeConfig = {}): ResolvedTheme {
     typeof bg.overlay === "number" ? clamp(bg.overlay, 0, 1) : 0.5;
 
   return {
+    preset,
     tokens,
     bodyFont,
     displayFont,

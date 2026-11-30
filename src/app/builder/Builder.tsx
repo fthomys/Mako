@@ -9,12 +9,14 @@ import { saveConfig, resolveIcons } from "./actions";
 import { collectIconNames, stripIds } from "./types";
 import { useEditor } from "./editor/useEditor";
 import { PageTab } from "./editor/PageTab";
+import { DesignTab } from "./editor/DesignTab";
 import { Preview } from "./editor/Preview";
 import { IconDatalist } from "./editor/fields";
 import { FinMark } from "./editor/glyphs";
 
 const TABS = [
   { id: "page", label: "Page" },
+  { id: "design", label: "Design" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
 
@@ -245,7 +247,9 @@ export function Builder({
               nameRef={nameRef}
               announce={setAnnouncement}
             />
-          ) : null}
+          ) : (
+            <DesignTab config={config} actions={actions} />
+          )}
         </main>
 
         <Preview
