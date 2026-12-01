@@ -4,10 +4,11 @@ import { memo, type CSSProperties } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { IconGlyph } from "@/components/IconGlyph";
-import { blockIssue } from "@/lib/blocks";
+import { blockIssue, scheduleState } from "@/lib/blocks";
 import { blockMeta, blockTitle, sectionLabel, type EditBlock, type EditSection } from "../types";
 import type { EditorActions } from "./useEditor";
-import { BlockFields } from "./BlockFields";
+import { BlockFields, ScheduleFields } from "./BlockFields";
+import { formatWhen, useHydrated } from "./dates";
 import { SelectInput, Switch, type IconMap } from "./fields";
 import { ChevronGlyph, GripGlyph, TypeGlyph, WarnGlyph } from "./glyphs";
 
@@ -28,6 +29,16 @@ function leadingIcon(block: EditBlock, icons: IconMap) {
   const name = block.type === "link" || block.type === "button" ? block.icon : undefined;
   const data = name ? icons[name] : null;
   return data ? <IconGlyph data={data} size={18} /> : <TypeGlyph type={block.type} />;
+}
+
+function ScheduleNote({ block }: { block: EditBlock }) {
+  const hydrated = useHydrated();
+  if (!hydrated) return null;
+  const state = scheduleState(block);
+  if (state === "upcoming") return <span className="b-row__state">Scheduled: appears {formatWhen(block.showFrom)}</span>;
+  if (state === "ended") return <span className="b-row__issue">Ended {formatWhen(block.showUntil)}. Not shown on your page.</span>;
+  if (state === "live" && block.showUntil) return <span className="b-row__state">Shown until {formatWhen(block.showUntil)}</span>;
+  return null;
 }
 
 export const BlockRow = memo(function BlockRow({
@@ -79,7 +90,7 @@ export const BlockRow = memo(function BlockRow({
             <span className="b-row__meta">
               {blockMeta(block)}
             </span>
-            {block.hidden ? <span className="b-row__state">Hidden from your page</span> : null}
+            {block.hidden ? <span className="b-row__state">Hidden from your page</span> : <ScheduleNote block={block} />}
             {issue && !block.hidden ? (
               <span className="b-row__issue">
                 <WarnGlyph /> {issue}. Not shown on your page.
@@ -102,6 +113,7 @@ export const BlockRow = memo(function BlockRow({
       {open ? (
         <div id={panelId} className="b-row__panel">
           <BlockFields block={block} patch={patch} icons={icons} />
+          <ScheduleFields block={block} patch={patch} />
           <div className="b-row__actions">
             {sections && sections.length > 1 ? (
               <SelectInput

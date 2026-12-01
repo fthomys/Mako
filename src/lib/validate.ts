@@ -3,10 +3,12 @@ import { BLOCK_ID, type SiteConfig } from "./types";
 
 const blockId = z.string().regex(BLOCK_ID);
 
-/** Fields every block shares: stable id, visibility. */
+/** Fields every block shares: stable id, visibility and schedule. */
 const base = {
   id: blockId.optional(),
   hidden: z.boolean().optional(),
+  showFrom: z.string().max(40).optional(),
+  showUntil: z.string().max(40).optional(),
 };
 
 const linkBlock = z.object({

@@ -44,6 +44,27 @@ export function blockIssue(block: Block): string | null {
   }
 }
 
-export function isVisible(block: Block): boolean {
-  return !block.hidden && blockIssue(block) === null;
+/** Milliseconds for an ISO date-time, or null when it is empty or unreadable. */
+export function parseTime(iso: string | undefined): number | null {
+  if (!iso) return null;
+  const t = Date.parse(iso);
+  return Number.isNaN(t) ? null : t;
+}
+
+export type ScheduleState = "always" | "upcoming" | "live" | "ended";
+
+/** Where a block is in its schedule at `now`. "always" means no schedule is set. */
+export function scheduleState(block: Block, now: number = Date.now()): ScheduleState {
+  const from = parseTime(block.showFrom);
+  const until = parseTime(block.showUntil);
+  if (from === null && until === null) return "always";
+  if (from !== null && now < from) return "upcoming";
+  if (until !== null && now >= until) return "ended";
+  return "live";
+}
+
+export function isVisible(block: Block, now: number = Date.now()): boolean {
+  if (block.hidden || blockIssue(block) !== null) return false;
+  const state = scheduleState(block, now);
+  return state === "always" || state === "live";
 }

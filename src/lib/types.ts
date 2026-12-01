@@ -88,6 +88,10 @@ export interface BlockBase {
   id?: string;
   /** Kept in the editor but left off the public page. */
   hidden?: boolean;
+  /** ISO date-time. The block appears on the page from this moment on. */
+  showFrom?: string;
+  /** ISO date-time. The block leaves the page at this moment. */
+  showUntil?: string;
 }
 
 export interface LinkBlock extends BlockBase {

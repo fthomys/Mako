@@ -1,8 +1,10 @@
 "use client";
 
 import type { ButtonBlock, IconRowBlock } from "@/lib/types";
+import { parseTime } from "@/lib/blocks";
 import { iconFromUrl } from "@/lib/url";
 import { uid, type EditBlock } from "../types";
+import { fromLocalInput, toLocalInput } from "./dates";
 import { AssetInput, IconInput, Segmented, TextArea, TextInput, UrlInput, type IconMap } from "./fields";
 
 interface Props {
@@ -150,5 +152,35 @@ function IconItems({ block, patch, icons }: { block: IconRowBlock; patch: Props[
         Add another icon
       </button>
     </div>
+  );
+}
+
+/** "Show from" and "Show until" for any block, in the editor's local time. */
+export function ScheduleFields({ block, patch }: { block: EditBlock; patch: Props["patch"] }) {
+  const from = parseTime(block.showFrom);
+  const until = parseTime(block.showUntil);
+  const order = from !== null && until !== null && until <= from ? "Must be later than “Show from”." : undefined;
+  return (
+    <fieldset className="b-field b-schedule">
+      <legend className="b-label">Schedule</legend>
+      <div className="b-grid2">
+        <TextInput
+          type="datetime-local"
+          label="Show from"
+          value={toLocalInput(block.showFrom)}
+          onChange={(v) => patch({ showFrom: fromLocalInput(v) })}
+          hint="Empty: shown right away."
+        />
+        <TextInput
+          type="datetime-local"
+          label="Show until"
+          value={toLocalInput(block.showUntil)}
+          onChange={(v) => patch({ showUntil: fromLocalInput(v) })}
+          hint="Empty: stays up."
+          error={order}
+        />
+      </div>
+      <p className="b-hint">In your time zone. Publish once; after that the page switches at these times by itself.</p>
+    </fieldset>
   );
 }
