@@ -37,9 +37,31 @@
   color-scheme: dark;
 }
 
+.b-root[data-theme="light"] {
+  --b-bg: #f3efe6;
+  --b-surface: #fbf9f4;
+  --b-raised: #ebe6da;
+  --b-line: #ddd6c7;
+  --b-line-strong: #847d6e;
+  --b-text: #1d1b17;
+  --b-muted: #5c574c;
+  --b-accent: #d8a657;
+  --b-accent-ink: #1d1b17;
+  --b-ring: #8a5a12;
+  --b-danger: #a93a2e;
+  --b-danger-bg: #f6e1dc;
+  --b-phone: #1d1b17;
+  --b-shadow: rgb(40 30 10 / 0.18);
+  color-scheme: light;
+}
+
 html:has(.b-root[data-theme="dark"]),
 html:has(.b-root[data-theme="dark"]) body {
   background: #0f151c;
+}
+html:has(.b-root[data-theme="light"]),
+html:has(.b-root[data-theme="light"]) body {
+  background: #f3efe6;
 }
 
 .b-root :focus-visible {

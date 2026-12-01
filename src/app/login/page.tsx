@@ -1,8 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { FinMark } from "../builder/editor/glyphs";
+import { UI_COOKIE, parseUiTheme } from "../builder/ui-theme";
 import { login } from "./actions";
 import "../admin-styles";
 
@@ -16,9 +18,10 @@ export const metadata: Metadata = {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (await getSession()) redirect("/builder");
   const { error } = await searchParams;
+  const ui = parseUiTheme((await cookies()).get(UI_COOKIE)?.value);
 
   return (
-    <div className="b-root b-login" data-theme="dark">
+    <div className="b-root b-login" data-theme={ui}>
       <main className="b-login__card">
         <div className="b-brand b-brand--large">
           <FinMark size={36} />

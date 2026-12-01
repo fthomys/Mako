@@ -13,7 +13,8 @@ import { DesignTab } from "./editor/DesignTab";
 import { SettingsTab } from "./editor/SettingsTab";
 import { Preview } from "./editor/Preview";
 import { IconDatalist } from "./editor/fields";
-import { FinMark } from "./editor/glyphs";
+import { ContrastGlyph, FinMark } from "./editor/glyphs";
+import { UI_COOKIE, type UiTheme } from "./ui-theme";
 
 const TABS = [
   { id: "page", label: "Page" },
@@ -64,13 +65,16 @@ function PublishButton({ state, onPublish, className = "" }: { state: SaveState;
 export function Builder({
   initialConfig,
   initialIcons,
+  initialUi,
 }: {
   initialConfig: SiteConfig;
   initialIcons: Record<string, IconData | null>;
+  initialUi: UiTheme;
 }) {
   const { config, dirty, actions, snapshot, markSaved } = useEditor(initialConfig);
   const savedShape = useMemo(() => stripIds(config), [config]);
   const [tab, setTab] = useState<Tab>("page");
+  const [ui, setUi] = useState<UiTheme>(initialUi);
   const [icons, setIcons] = useState(initialIcons);
   const [openId, setOpenId] = useState<string | null>(null);
   const [reveal, setReveal] = useState<{ id: string; focus: boolean } | null>(null);
@@ -200,6 +204,12 @@ export function Builder({
     [requestReveal, requestFocus],
   );
 
+  const toggleUi = () => {
+    const next: UiTheme = ui === "dark" ? "light" : "dark";
+    setUi(next);
+    document.cookie = `${UI_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+  };
+
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     const move = TAB_KEYS[e.key];
     if (!move) return;
@@ -212,7 +222,7 @@ export function Builder({
   const saveState: SaveState = saving ? "saving" : saveError ? "error" : dirty ? "dirty" : "clean";
 
   return (
-    <div className="b-root b-app" data-theme="dark">
+    <div className="b-root b-app" data-theme={ui}>
       <a className="b-skip" href="#b-panel">
         Skip to editor
       </a>
@@ -248,6 +258,15 @@ export function Builder({
           <a className="b-btn b-btn--quiet" href="/" target="_blank" rel="noopener noreferrer">
             View page<span className="b-sr"> (opens in a new tab)</span>
           </a>
+          <button
+            type="button"
+            className="b-iconbtn"
+            onClick={toggleUi}
+            aria-label={ui === "dark" ? "Use light interface" : "Use dark interface"}
+            title={ui === "dark" ? "Use light interface" : "Use dark interface"}
+          >
+            <ContrastGlyph />
+          </button>
           <PublishButton state={saveState} onPublish={publish} className="b-wide-only" />
         </div>
       </header>

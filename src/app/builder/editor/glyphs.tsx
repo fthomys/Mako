@@ -64,6 +64,16 @@ export function WarnGlyph() {
   );
 }
 
+/** Half-filled circle: switches the editor between dark and light. */
+export function ContrastGlyph() {
+  return (
+    <svg width={18} height={18} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function CloseGlyph() {
   return (
     <Svg>
