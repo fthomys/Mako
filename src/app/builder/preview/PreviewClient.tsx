@@ -22,6 +22,7 @@ export function PreviewClient() {
       if (e.origin !== window.location.origin || e.source !== window.parent) return;
       if (e.data?.type === "mako:render") setPage({ config: e.data.config, selected: e.data.selected });
       else if (e.data?.type === "mako:icons") setIcons(e.data.icons);
+      else if (e.data?.type === "mako:ping") send({ type: "mako:ready" });
     };
     const onClick = (e: MouseEvent) => {
       const ref = (e.target instanceof Element ? e.target.closest("[data-ref]") : null)?.getAttribute("data-ref");

@@ -38,6 +38,9 @@ export function Preview({ config, icons, selected, onSelect, open, onClose }: Pr
       }
     };
     window.addEventListener("message", onMessage);
+    // The frame is server-rendered and may have loaded before this listener existed.
+    const ping: EditorMessage = { type: "mako:ping" };
+    frame.current?.contentWindow?.postMessage(ping, window.location.origin);
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
