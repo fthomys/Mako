@@ -80,11 +80,11 @@ export interface ProfileConfig {
   tagline?: string;
 }
 
-/** Format of block and social icon ids, checked when saving. */
+/** Format of block and social icon ids, checked when saving and when serving a contact card. */
 export const BLOCK_ID = /^[a-z0-9]{6,32}$/;
 
 export interface BlockBase {
-  /** Stable id, kept across saves. */
+  /** Stable id: click stats and the contact card download are keyed by it. */
   id?: string;
   /** Kept in the editor but left off the public page. */
   hidden?: boolean;
@@ -164,8 +164,23 @@ export interface ButtonBlock extends BlockBase {
   icon?: string;
 }
 
+/** "Save contact" link that downloads a vCard for the visitor's address book. */
+export interface ContactBlock extends BlockBase {
+  type: "contact";
+  /** Text on the page. Defaults to "Save contact". */
+  label?: string;
+  name: string;
+  org?: string;
+  jobTitle?: string;
+  email?: string;
+  phone?: string;
+  website?: string;
+  note?: string;
+}
+
 export type Block =
   | LinkBlock
+  | ContactBlock
   | IconRowBlock
   | HeadingBlock
   | TextBlock

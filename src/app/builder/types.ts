@@ -1,4 +1,5 @@
 import { BLOCK_ID, type SiteConfig, type Block, type SectionLayout } from "@/lib/types";
+import { CONTACT_LABEL } from "@/lib/blocks";
 import { PROVIDER_LABEL } from "@/lib/embed";
 import { plural } from "@/lib/format";
 import { displayUrl } from "@/lib/url";
@@ -92,6 +93,7 @@ export const BLOCK_TYPES: Array<{ type: BlockType; label: string }> = [
   { type: "iconRow", label: "Social icons" },
   { type: "image", label: "Image" },
   { type: "embed", label: "YouTube or Spotify" },
+  { type: "contact", label: "Contact card" },
   { type: "divider", label: "Divider" },
 ];
 
@@ -106,6 +108,8 @@ export function newBlock(type: BlockType): EditBlock {
       return { id, type, label: "", url: "", variant: "solid" };
     case "iconRow":
       return { id, type, items: [{ id: uid(), icon: "", url: "" }] };
+    case "contact":
+      return { id, type, name: "" };
     case "heading":
       return { id, type, text: "", level: 2 };
     case "text":
@@ -141,6 +145,8 @@ export function blockTitle(block: Block): string {
       return block.caption?.trim() || block.alt?.trim() || "Image";
     case "embed":
       return block.title?.trim() || PROVIDER_LABEL[block.provider];
+    case "contact":
+      return block.label?.trim() || CONTACT_LABEL;
     case "divider":
       return "Divider";
   }
@@ -156,6 +162,8 @@ export function blockMeta(block: Block): string {
       return block.url ? `${kind} · ${displayUrl(block.url)}` : kind;
     case "iconRow":
       return `${kind} · ${(block.items ?? []).map((i) => i.icon).filter(Boolean).join(", ") || "none yet"}`;
+    case "contact":
+      return block.name?.trim() ? `${kind} · ${block.name.trim()}` : kind;
     default:
       return kind;
   }

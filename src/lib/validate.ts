@@ -60,8 +60,22 @@ const buttonBlock = z.object({
   icon: z.string().optional(),
 });
 
+const contactBlock = z.object({
+  ...base,
+  type: z.literal("contact"),
+  label: z.string().max(80).optional(),
+  name: z.string().max(120),
+  org: z.string().max(120).optional(),
+  jobTitle: z.string().max(120).optional(),
+  email: z.string().max(200).optional(),
+  phone: z.string().max(60).optional(),
+  website: z.string().max(300).optional(),
+  note: z.string().max(500).optional(),
+});
+
 const block = z.discriminatedUnion("type", [
   linkBlock,
+  contactBlock,
   iconRowBlock,
   headingBlock,
   textBlock,

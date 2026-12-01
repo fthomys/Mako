@@ -206,6 +206,7 @@ function AddBar({ config, actions, reveal, setOpenId, lookupIcon, announce }: Pr
 
   function addOther(type: BlockType) {
     const block = newBlock(type);
+    if (block.type === "contact") block.name = config.profile.name ?? "";
     actions.addBlock(sectionId, block);
     setOpenId(block.id);
     reveal(block.id, true);

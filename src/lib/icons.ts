@@ -36,6 +36,15 @@ const GENERIC_ICONS: Record<string, GenericIcon> = {
   music: { paths: ["M9 18V5l10-2v13", "M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z", "M19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"] },
   play: { paths: ["M7 4l12 8-12 8z"] },
   book: { paths: ["M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z", "M18 18H7a2 2 0 0 0-2 2"] },
+  contact: {
+    paths: [
+      "M3 5h18v14H3z",
+      "M11 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0z",
+      "M6 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4",
+      "M14.5 10h4",
+      "M14.5 13.5h3",
+    ],
+  },
 };
 
 const BRAND_ALIASES: Record<string, string> = {

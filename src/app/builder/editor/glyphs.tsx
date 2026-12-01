@@ -137,6 +137,14 @@ export function TypeGlyph({ type }: { type: BlockType }) {
           <path d="M1.5 8h13" />
         </Svg>
       );
+    case "contact":
+      return (
+        <Svg>
+          <rect x="1.5" y="3" width="13" height="10" strokeWidth={1.5} />
+          <circle cx="5.5" cy="7" r="1.5" strokeWidth={1.5} />
+          <path d="M3.5 11c.5-1 1.2-1.5 2-1.5s1.5.5 2 1.5M9.5 7h3M9.5 9.5h2" strokeWidth={1.5} />
+        </Svg>
+      );
     default:
       return null;
   }

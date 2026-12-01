@@ -1,7 +1,7 @@
 "use client";
 
 import type { ButtonBlock, IconRowBlock } from "@/lib/types";
-import { parseTime } from "@/lib/blocks";
+import { CONTACT_LABEL, parseTime } from "@/lib/blocks";
 import { iconFromUrl } from "@/lib/url";
 import { uid, type EditBlock } from "../types";
 import { fromLocalInput, toLocalInput } from "./dates";
@@ -115,6 +115,25 @@ export function BlockFields({ block, patch, icons }: Props) {
 
     case "iconRow":
       return <IconItems block={block} patch={patch} icons={icons} />;
+
+    case "contact":
+      return (
+        <>
+          <p className="b-hint">Visitors get a .vcf file that their phone or mail app adds to the address book.</p>
+          <TextInput label="Name" value={block.name} onChange={(v) => patch({ name: v })} />
+          <TextInput label="Text on the page" value={block.label} placeholder={CONTACT_LABEL} onChange={(v) => patch({ label: v || undefined })} />
+          <div className="b-grid2">
+            <TextInput label="Organization" value={block.org} onChange={(v) => patch({ org: v || undefined })} />
+            <TextInput label="Job title" value={block.jobTitle} onChange={(v) => patch({ jobTitle: v || undefined })} />
+          </div>
+          <div className="b-grid2">
+            <TextInput label="Email" type="email" inputMode="email" mono value={block.email} onChange={(v) => patch({ email: v || undefined })} />
+            <TextInput label="Phone" type="tel" inputMode="tel" mono value={block.phone} onChange={(v) => patch({ phone: v || undefined })} />
+          </div>
+          <UrlInput label="Website" value={block.website} onChange={(v) => patch({ website: v || undefined })} />
+          <TextArea label="Note" value={block.note} onChange={(v) => patch({ note: v || undefined })} rows={2} hint="Optional. Saved with the contact." />
+        </>
+      );
 
     case "divider":
       return <p className="b-hint">A thin line between blocks. It has no settings.</p>;

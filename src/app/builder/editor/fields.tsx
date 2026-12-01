@@ -41,7 +41,7 @@ interface TextInputProps {
   error?: ReactNode;
   mono?: boolean;
   type?: string;
-  inputMode?: "text" | "url" | "email" | "numeric";
+  inputMode?: "text" | "url" | "email" | "numeric" | "tel";
   inputRef?: Ref<HTMLInputElement>;
   large?: boolean;
 }

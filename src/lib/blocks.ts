@@ -2,6 +2,8 @@ import { PROVIDER_LABEL, resolveEmbed } from "./embed";
 import { humanize, safeHref } from "./url";
 import type { Block, IconRowBlock, Section, SiteConfig } from "./types";
 
+export const CONTACT_LABEL = "Save contact";
+
 export function sectionsOf(config: Pick<SiteConfig, "sections">): Section[] {
   if (!Array.isArray(config.sections)) return [];
   return config.sections.filter((s): s is Section => Boolean(s) && Array.isArray(s.blocks));
@@ -27,6 +29,10 @@ export function blockIssue(block: Block): string | null {
     case "button":
       if (!block.label?.trim()) return "Needs a title";
       if (!safeHref(block.url)) return block.url?.trim() ? "URL is not a web, mail or phone link" : "Needs a URL";
+      return null;
+    case "contact":
+      if (!block.name?.trim()) return "Needs a name";
+      if (!block.email?.trim() && !block.phone?.trim() && !block.website?.trim()) return "Needs an email, phone or website";
       return null;
     case "iconRow":
       return usableIconItems(block).length > 0 ? null : "Needs at least one icon with a URL";
@@ -67,4 +73,11 @@ export function isVisible(block: Block, now: number = Date.now()): boolean {
   if (block.hidden || blockIssue(block) !== null) return false;
   const state = scheduleState(block, now);
   return state === "always" || state === "live";
+}
+
+export function findBlock(config: SiteConfig, id: string): Block | null {
+  for (const section of sectionsOf(config)) {
+    for (const block of section.blocks) if (block.id === id) return block;
+  }
+  return null;
 }

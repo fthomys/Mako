@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { IconData } from "@/lib/icons";
 import type { Block, ImageBlock, EmbedBlock } from "@/lib/types";
-import { iconItemLabel, usableIconItems } from "@/lib/blocks";
+import { CONTACT_LABEL, iconItemLabel, usableIconItems } from "@/lib/blocks";
 import { resolveEmbed } from "@/lib/embed";
 import { isExternal, linkAttrs, safeHref } from "@/lib/url";
 import { IconGlyph } from "@/components/IconGlyph";
@@ -9,7 +9,7 @@ import { IconGlyph } from "@/components/IconGlyph";
 export type IconLookup = (name: string) => IconData | null;
 
 /** Glyphs the page draws on its own, as opposed to icons the owner picks. */
-const GLYPH = { external: "arrow-up-right", internal: "chevron-right" };
+const GLYPH = { external: "arrow-up-right", internal: "chevron-right", contact: "contact", download: "download" };
 /** Resolved up front by the editor so the preview can draw them. */
 export const PAGE_ICONS = Object.values(GLYPH);
 
@@ -32,6 +32,7 @@ export function Target({
   className,
   label,
   refId,
+  download,
   children,
 }: {
   ctx: RenderContext;
@@ -40,6 +41,7 @@ export function Target({
   label?: string;
   /** Set only in the preview: the block id a click there selects in the editor. */
   refId?: string;
+  download?: boolean;
   children: ReactNode;
 }) {
   if (ctx.preview) {
@@ -55,14 +57,15 @@ export function Target({
       href={href}
       aria-label={label}
       title={label}
-      {...linkAttrs(href)}
+      download={download || undefined}
+      {...(download ? {} : linkAttrs(href))}
     >
       {children}
     </a>
   );
 }
 
-/** Icon, title, optional second line and a trailing glyph. */
+/** Icon, title, optional second line and a trailing glyph: links and contact cards. */
 function LinkRowContent({
   ctx,
   icon,
@@ -118,6 +121,21 @@ export function BlockView({ block, ctx, refId }: { block: Block; ctx: RenderCont
         </Target>
       );
     }
+
+    case "contact":
+      return block.id ? (
+        <Target ctx={ctx} href={`/contact/${block.id}`} className="mako-link mako-contact" refId={refId} download>
+          <LinkRowContent
+            ctx={ctx}
+            icon={GLYPH.contact}
+            brand={false}
+            label={block.label?.trim() || CONTACT_LABEL}
+            description={`Adds ${block.name} to your contacts`}
+            trailing={GLYPH.download}
+            newTab={false}
+          />
+        </Target>
+      ) : null;
 
     case "button": {
       const href = safeHref(block.url)!;
