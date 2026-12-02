@@ -1076,6 +1076,8 @@ html:has(.b-root[data-theme="light"]) body {
 /* ---------- Icon picker ---------- */
 
 .b-dialog {
+  /* The global margin reset removes the browser's centering of modal dialogs. */
+  margin: auto;
   width: min(40rem, calc(100vw - 2rem));
   max-height: min(42rem, calc(100dvh - 2rem));
   padding: 1.25rem;
