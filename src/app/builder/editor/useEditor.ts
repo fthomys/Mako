@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 import { arrayMove } from "@dnd-kit/sortable";
-import type { SiteConfig, ProfileConfig, SeoConfig, ThemeConfig, FooterConfig, BackgroundConfig } from "@/lib/types";
+import type { SiteConfig, ProfileConfig, SeoConfig, ThemeConfig, FooterConfig, BackgroundConfig, StatsConfig } from "@/lib/types";
 import { newSection, uid, withIds, type EditBlock, type EditConfig, type EditSection } from "../types";
 
 interface BlockLocation {
@@ -48,6 +48,7 @@ export function useEditor(initial: SiteConfig) {
       patchBackground: (patch: Partial<BackgroundConfig>) =>
         update((p) => ({ ...p, theme: { ...p.theme, background: { ...p.theme?.background, ...patch } } })),
       patchFooter: (patch: Partial<FooterConfig>) => update((p) => ({ ...p, footer: { ...p.footer, ...patch } })),
+      patchStats: (patch: Partial<StatsConfig>) => update((p) => ({ ...p, stats: { ...p.stats, ...patch } })),
 
       addSection: (title = "") => {
         const section = newSection(title);

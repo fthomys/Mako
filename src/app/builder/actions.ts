@@ -6,6 +6,7 @@ import { saveSiteConfig } from "@/lib/site";
 import { parseSiteConfig } from "@/lib/validate";
 import { resolveIconMap, searchIconCatalog, type IconData, type IconMatch } from "@/lib/icons";
 import { COMMON_ICONS } from "@/lib/url";
+import { readStats, type StatsSummary } from "@/lib/stats";
 import { saveAsset } from "@/lib/assets";
 
 export async function logout() {
@@ -44,4 +45,9 @@ export async function uploadAsset(
 export async function searchIcons(query: string): Promise<{ total: number; items: IconMatch[] }> {
   await requireSession();
   return searchIconCatalog(String(query ?? "").slice(0, 60), COMMON_ICONS, 60);
+}
+
+export async function getStats(days: number): Promise<StatsSummary> {
+  await requireSession();
+  return readStats(days === 7 || days === 90 ? days : 30);
 }

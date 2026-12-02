@@ -11,6 +11,7 @@ import { useEditor } from "./editor/useEditor";
 import { PageTab } from "./editor/PageTab";
 import { DesignTab } from "./editor/DesignTab";
 import { SettingsTab } from "./editor/SettingsTab";
+import { StatsTab } from "./editor/StatsTab";
 import { Preview } from "./editor/Preview";
 import { IconDatalist } from "./editor/fields";
 import { ContrastGlyph, FinMark } from "./editor/glyphs";
@@ -19,6 +20,7 @@ import { UI_COOKIE, type UiTheme } from "./ui-theme";
 const TABS = [
   { id: "page", label: "Page" },
   { id: "design", label: "Design" },
+  { id: "stats", label: "Stats" },
   { id: "settings", label: "Settings" },
 ] as const;
 type Tab = (typeof TABS)[number]["id"];
@@ -299,6 +301,8 @@ export function Builder({
             />
           ) : tab === "design" ? (
             <DesignTab config={config} actions={actions} />
+          ) : tab === "stats" ? (
+            <StatsTab config={config} icons={icons} actions={actions} />
           ) : (
             <SettingsTab config={config} actions={actions} />
           )}
