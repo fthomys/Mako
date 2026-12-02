@@ -42,8 +42,11 @@ export function IconPicker({ value, onPick, fieldLabel }: { value?: string; onPi
   const [active, setActive] = useState(0);
 
   useEffect(() => {
-    if (open && dialog.current && !dialog.current.open) dialog.current.showModal();
-  }, [open]);
+    if (!open || !dialog.current || dialog.current.open) return;
+    dialog.current.showModal();
+    // showModal() focuses the first control (the close button); searching is what people came for.
+    document.getElementById(searchId)?.focus();
+  }, [open, searchId]);
 
   useEffect(() => {
     if (!open) return;
@@ -159,7 +162,6 @@ export function IconPicker({ value, onPick, fieldLabel }: { value?: string; onPi
               id={searchId}
               className="b-input"
               type="search"
-              autoFocus
               autoComplete="off"
               spellCheck={false}
               value={query}
