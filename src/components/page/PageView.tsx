@@ -3,6 +3,7 @@ import { sanitizeCss, themeCss, type ResolvedTheme } from "@/lib/theme";
 import { isVisible, sectionsOf } from "@/lib/blocks";
 import { safeHref } from "@/lib/url";
 import { BlockView, Target, type IconLookup, type RenderContext } from "./blocks";
+import { Tracker } from "./Tracker";
 
 const MAKO_URL = "https://github.com/fthomys/mako";
 
@@ -49,6 +50,7 @@ export function PageView({ config, theme, icon, preview = false }: PageViewProps
         </main>
         <Footer footer={config.footer} ctx={ctx} />
       </div>
+      {!preview && config.stats?.enabled !== false ? <Tracker /> : null}
     </>
   );
 }

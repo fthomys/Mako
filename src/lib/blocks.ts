@@ -75,6 +75,36 @@ export function isVisible(block: Block, now: number = Date.now()): boolean {
   return state === "always" || state === "live";
 }
 
+/**
+ * Ids whose clicks are counted for a block: its own id for links, buttons,
+ * contact cards and linked images, each social icon's id for an icon row.
+ * The renderer, the click endpoint and the editor's counts all use this.
+ */
+export function clickIds(block: Block): string[] {
+  switch (block.type) {
+    case "iconRow":
+      return usableIconItems(block).flatMap((it) => (it.id ? [it.id] : []));
+    case "image":
+      return block.id && safeHref(block.href) ? [block.id] : [];
+    case "link":
+    case "button":
+    case "contact":
+      return block.id ? [block.id] : [];
+    default:
+      return [];
+  }
+}
+
+/** Ids a click may be counted for right now: those of the blocks on the page. */
+export function trackableIds(config: SiteConfig, now: number = Date.now()): Set<string> {
+  return new Set(
+    sectionsOf(config)
+      .flatMap((s) => s.blocks)
+      .filter((b) => isVisible(b, now))
+      .flatMap(clickIds),
+  );
+}
+
 export function findBlock(config: SiteConfig, id: string): Block | null {
   for (const section of sectionsOf(config)) {
     for (const block of section.blocks) if (block.id === id) return block;

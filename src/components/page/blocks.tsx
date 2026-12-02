@@ -32,6 +32,7 @@ export function Target({
   className,
   label,
   refId,
+  trackId,
   download,
   children,
 }: {
@@ -41,6 +42,8 @@ export function Target({
   label?: string;
   /** Set only in the preview: the block id a click there selects in the editor. */
   refId?: string;
+  /** Block or icon id; clicks on it are counted when stats are on. */
+  trackId?: string;
   download?: boolean;
   children: ReactNode;
 }) {
@@ -57,6 +60,7 @@ export function Target({
       href={href}
       aria-label={label}
       title={label}
+      data-track={trackId}
       download={download || undefined}
       {...(download ? {} : linkAttrs(href))}
     >
@@ -108,7 +112,7 @@ export function BlockView({ block, ctx, refId }: { block: Block; ctx: RenderCont
       const href = safeHref(block.url)!;
       const external = isExternal(href);
       return (
-        <Target ctx={ctx} href={href} className="mako-link" refId={refId}>
+        <Target ctx={ctx} href={href} className="mako-link" refId={refId} trackId={block.id}>
           <LinkRowContent
             ctx={ctx}
             icon={block.icon}
@@ -124,7 +128,7 @@ export function BlockView({ block, ctx, refId }: { block: Block; ctx: RenderCont
 
     case "contact":
       return block.id ? (
-        <Target ctx={ctx} href={`/contact/${block.id}`} className="mako-link mako-contact" refId={refId} download>
+        <Target ctx={ctx} href={`/contact/${block.id}`} className="mako-link mako-contact" refId={refId} trackId={block.id} download>
           <LinkRowContent
             ctx={ctx}
             icon={GLYPH.contact}
@@ -141,7 +145,7 @@ export function BlockView({ block, ctx, refId }: { block: Block; ctx: RenderCont
       const href = safeHref(block.url)!;
       const variant = block.variant === "outline" || block.variant === "ghost" ? block.variant : "solid";
       return (
-        <Target ctx={ctx} href={href} className={`mako-btn mako-btn--${variant}`} refId={refId}>
+        <Target ctx={ctx} href={href} className={`mako-btn mako-btn--${variant}`} refId={refId} trackId={block.id}>
           {block.icon ? (
             <span className="mako-btn__icon" aria-hidden="true">
               <Glyph ctx={ctx} name={block.icon} size={18} />
@@ -160,7 +164,7 @@ export function BlockView({ block, ctx, refId }: { block: Block; ctx: RenderCont
             const label = iconItemLabel(item, ctx.icon(item.icon)?.title);
             return (
               <li key={item.id ?? i}>
-                <Target ctx={ctx} href={safeHref(item.url)!} className="mako-iconbtn" label={label}>
+                <Target ctx={ctx} href={safeHref(item.url)!} className="mako-iconbtn" label={label} trackId={item.id}>
                   <Glyph ctx={ctx} name={item.icon} size={22} />
                 </Target>
               </li>
@@ -214,7 +218,7 @@ function ImageView({ block, ctx, refId }: { block: ImageBlock; ctx: RenderContex
   return (
     <figure className="mako-image" data-ref={refId}>
       {href ? (
-        <Target ctx={ctx} href={href} className="mako-image__link">
+        <Target ctx={ctx} href={href} className="mako-image__link" trackId={block.id}>
           {img}
         </Target>
       ) : (

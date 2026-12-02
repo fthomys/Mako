@@ -19,10 +19,12 @@ export async function register() {
     await client.end();
   }
 
-  try {
-    const { ensureSecrets } = await import("@/lib/auth");
-    await ensureSecrets();
-  } catch (err) {
-    console.error("[mako] secret provisioning error:", err);
-  }
+  await Promise.all([
+    import("@/lib/auth")
+      .then(({ ensureSecrets }) => ensureSecrets())
+      .catch((err) => console.error("[mako] secret provisioning error:", err)),
+    import("@/lib/stats")
+      .then(({ pruneStats }) => pruneStats())
+      .catch((err) => console.error("[mako] stats cleanup error:", err)),
+  ]);
 }

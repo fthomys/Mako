@@ -21,12 +21,13 @@ export interface EditConfig {
   seo?: SiteConfig["seo"];
   theme?: SiteConfig["theme"];
   footer?: SiteConfig["footer"];
+  stats?: SiteConfig["stats"];
   sections: EditSection[];
 }
 
 /**
- * Random 12-character id. Block ids are saved with the page; section ids only
- * live in the editor.
+ * Random 12-character id. Block ids are saved with the page (stats and contact
+ * cards use them); section ids only live in the editor.
  * getRandomValues works on plain-http LAN installs, unlike randomUUID.
  */
 export function uid(): string {
@@ -47,6 +48,7 @@ export function withIds(config: SiteConfig): EditConfig {
     seo: config.seo,
     theme: config.theme,
     footer: config.footer,
+    stats: config.stats,
     sections: (config.sections ?? []).map((s) => ({
       _id: uid(),
       title: s.title,
@@ -66,6 +68,7 @@ export function stripIds(edit: EditConfig): SiteConfig {
     seo: edit.seo,
     theme: edit.theme,
     footer: edit.footer,
+    stats: edit.stats,
     sections: edit.sections.map(({ _id: _key, ...section }) => section),
   };
 }

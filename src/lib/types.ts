@@ -205,10 +205,16 @@ export interface FooterConfig {
   links?: Array<{ label: string; url: string }>;
 }
 
+export interface StatsConfig {
+  /** Count page views and clicks. On unless set to false. */
+  enabled?: boolean;
+}
+
 export interface SiteConfig {
   profile: ProfileConfig;
   seo?: SeoConfig;
   theme?: ThemeConfig;
   sections: Section[];
   footer?: FooterConfig;
+  stats?: StatsConfig;
 }

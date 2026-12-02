@@ -1,4 +1,4 @@
-import { pgTable, integer, jsonb, text, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, integer, jsonb, text, timestamp, date, primaryKey } from "drizzle-orm/pg-core";
 import type { SiteConfig } from "@/lib/types";
 
 export const site = pgTable("site", {
@@ -22,3 +22,17 @@ export const settings = pgTable("settings", {
   sessionSecret: text("session_secret"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+/**
+ * Visit and click counts, one row per UTC day and target. A target is "page"
+ * for page views or a block id for clicks. No IPs, user agents or cookies.
+ */
+export const statsDaily = pgTable(
+  "stats_daily",
+  {
+    day: date("day").notNull(),
+    target: text("target").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.target] })],
+);

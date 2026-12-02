@@ -155,6 +155,7 @@ export const siteConfigSchema = z.object({
   theme,
   sections: z.array(section),
   footer,
+  stats: z.object({ enabled: z.boolean().optional() }).optional(),
 });
 
 export type ParseResult =
