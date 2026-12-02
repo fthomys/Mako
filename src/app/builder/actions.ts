@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { destroySession, requireSession } from "@/lib/auth";
 import { saveSiteConfig } from "@/lib/site";
 import { parseSiteConfig } from "@/lib/validate";
-import { resolveIconMap, type IconData } from "@/lib/icons";
+import { resolveIconMap, searchIconCatalog, type IconData, type IconMatch } from "@/lib/icons";
+import { COMMON_ICONS } from "@/lib/url";
 import { saveAsset } from "@/lib/assets";
 
 export async function logout() {
@@ -38,4 +39,9 @@ export async function uploadAsset(
   if (!(file instanceof File)) return { ok: false, error: "No file provided" };
   const result = await saveAsset(file);
   return result.ok ? { ok: true, url: result.asset.url } : result;
+}
+
+export async function searchIcons(query: string): Promise<{ total: number; items: IconMatch[] }> {
+  await requireSession();
+  return searchIconCatalog(String(query ?? "").slice(0, 60), COMMON_ICONS, 60);
 }

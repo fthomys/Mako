@@ -6,6 +6,7 @@ import type { IconData } from "@/lib/icons";
 import { COMMON_ICONS, normalizeUrl, safeHref } from "@/lib/url";
 import { isHexColor } from "@/lib/contrast";
 import { uploadAsset } from "../actions";
+import { IconPicker } from "./IconPicker";
 
 export type IconMap = Record<string, IconData | null>;
 
@@ -505,6 +506,7 @@ export function IconInput({
           aria-invalid={unknown || undefined}
           aria-describedby={describedBy(hint && `${id}-hint`, unknown && `${id}-error`)}
         />
+        <IconPicker value={name} onPick={onChange} fieldLabel={label} />
       </div>
       <Help
         id={id}
