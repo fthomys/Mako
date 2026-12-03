@@ -14,6 +14,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { clickIds } from "@/lib/blocks";
 import { iconFromUrl, normalizeUrl, safeHref } from "@/lib/url";
 import {
   BLOCK_TYPES,
@@ -43,6 +44,14 @@ interface Props {
   lookupIcon: (name: string) => Promise<string | undefined>;
   nameRef: Ref<HTMLInputElement>;
   announce: (message: string) => void;
+  /** Clicks per block or icon id over the last 30 days; null while loading or when stats are off. */
+  clicks: Record<string, number> | null;
+}
+
+/** Clicks for a row, or undefined for blocks that have nothing to click. */
+function clicksFor(block: EditBlock, clicks: Record<string, number> | null): number | undefined {
+  const ids = clickIds(block);
+  return clicks && ids.length > 0 ? ids.reduce((sum, id) => sum + (clicks[id] ?? 0), 0) : undefined;
 }
 
 /** Row callbacks that take the block id, so every row gets the same functions and memo holds. */
@@ -290,6 +299,7 @@ function SectionGroup({
   icons,
   openId,
   onRemoved,
+  clicks,
   onToggle,
   onDelete,
   onDuplicate,
@@ -379,6 +389,7 @@ function SectionGroup({
                   onDelete={onDelete}
                   actions={actions}
                   icons={icons}
+                  clicks={clicksFor(block, clicks)}
                 />
               ))}
             </ul>

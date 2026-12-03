@@ -5,6 +5,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { IconGlyph } from "@/components/IconGlyph";
 import { blockIssue, scheduleState } from "@/lib/blocks";
+import { plural } from "@/lib/format";
 import { blockMeta, blockTitle, sectionLabel, type EditBlock, type EditSection } from "../types";
 import type { EditorActions } from "./useEditor";
 import { BlockFields, ScheduleFields } from "./BlockFields";
@@ -23,6 +24,8 @@ interface Props {
   onDuplicate: (id: string) => void;
   actions: EditorActions;
   icons: IconMap;
+  /** Clicks in the last 30 days, when stats are on and loaded. */
+  clicks?: number;
 }
 
 function leadingIcon(block: EditBlock, icons: IconMap) {
@@ -51,6 +54,7 @@ export const BlockRow = memo(function BlockRow({
   onDuplicate,
   actions,
   icons,
+  clicks,
 }: Props) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: block.id,
@@ -88,6 +92,7 @@ export const BlockRow = memo(function BlockRow({
           <span className="b-row__text">
             <span className="b-row__title">{title}</span>
             <span className="b-row__meta">
+              {clicks !== undefined ? `${clicks} ${plural(clicks, "click")} · ` : ""}
               {blockMeta(block)}
             </span>
             {block.hidden ? <span className="b-row__state">Hidden from your page</span> : <ScheduleNote block={block} />}

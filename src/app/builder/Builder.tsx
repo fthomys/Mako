@@ -5,7 +5,7 @@ import { BLOCK_ID, type SiteConfig } from "@/lib/types";
 import type { IconData } from "@/lib/icons";
 import { PAGE_ICONS } from "@/components/page/blocks";
 import { PROFILE_REF } from "@/components/page/PageView";
-import { saveConfig, resolveIcons } from "./actions";
+import { saveConfig, resolveIcons, getStats } from "./actions";
 import { collectIconNames, stripIds } from "./types";
 import { useEditor } from "./editor/useEditor";
 import { PageTab } from "./editor/PageTab";
@@ -85,8 +85,16 @@ export function Builder({
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [clicks, setClicks] = useState<Record<string, number> | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const previewToggle = useRef<HTMLButtonElement>(null);
+
+  // Last 30 days of clicks for the labels on each row. Rows just show no count if this fails.
+  useEffect(() => {
+    getStats(30)
+      .then((s) => setClicks(s.clicks))
+      .catch(() => {});
+  }, []);
 
   // Resolve icon names on the server as they are typed, so the editor ships no icon set.
   useEffect(() => {
@@ -298,6 +306,7 @@ export function Builder({
               lookupIcon={lookupIcon}
               nameRef={nameRef}
               announce={setAnnouncement}
+              clicks={clicks}
             />
           ) : tab === "design" ? (
             <DesignTab config={config} actions={actions} />
