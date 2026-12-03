@@ -10,10 +10,19 @@ export const EMPTY_CONFIG: SiteConfig = {
   sections: [],
 };
 
+// The page only changes on publish, so it is read from Postgres once per
+// process and replaced by saveSiteConfig. Failed reads are never cached.
+// It lives on globalThis because Next.js evaluates this module once per route
+// bundle; a module variable would leave /api/hit or /contact with a stale copy.
+const memo = globalThis as unknown as { __makoPublished?: SiteConfig };
+
 async function readConfig(): Promise<SiteConfig> {
+  if (memo.__makoPublished) return memo.__makoPublished;
   try {
     const rows = await db.select().from(site).where(eq(site.id, 1)).limit(1);
-    return rows[0]?.config ?? EMPTY_CONFIG;
+    const config = rows[0]?.config ?? EMPTY_CONFIG;
+    memo.__makoPublished = config;
+    return config;
   } catch (err) {
     if (process.env.NEXT_PHASE !== "phase-production-build") {
       console.error("[mako] failed to read site config:", err);
@@ -29,6 +38,7 @@ export async function saveSiteConfig(config: SiteConfig): Promise<void> {
     .insert(site)
     .values({ id: 1, config, updatedAt: new Date() })
     .onConflictDoUpdate({ target: site.id, set: { config, updatedAt: new Date() } });
+  memo.__makoPublished = config;
 }
 
 export function isEmpty(config: SiteConfig): boolean {

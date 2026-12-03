@@ -16,10 +16,19 @@ function sha256(input: string): string {
   return createHash("sha256").update(input).digest("hex");
 }
 
+// The key hash and session secret are written once at startup (ensureSecrets),
+// so after the first complete read they are kept for the life of the process.
+// On globalThis, so every route bundle shares one copy (see lib/site.ts).
+type Secrets = { adminKeyHash: string | null; sessionSecret: string | null };
+const memo = globalThis as unknown as { __makoSecrets?: Secrets };
+
 const getSettings = cache(async () => {
+  if (memo.__makoSecrets) return memo.__makoSecrets;
   try {
-    const rows = await db.select().from(settings).where(eq(settings.id, 1)).limit(1);
-    return rows[0] ?? null;
+    const row = (await db.select().from(settings).where(eq(settings.id, 1)).limit(1))[0];
+    const read: Secrets = { adminKeyHash: row?.adminKeyHash ?? null, sessionSecret: row?.sessionSecret ?? null };
+    if (read.adminKeyHash && read.sessionSecret) memo.__makoSecrets = read;
+    return read;
   } catch {
     return null;
   }
@@ -66,6 +75,7 @@ export async function ensureSecrets(): Promise<void> {
     .insert(settings)
     .values({ id: 1, ...update })
     .onConflictDoUpdate({ target: settings.id, set: update });
+  delete memo.__makoSecrets;
 }
 
 export async function verifyKey(input: string): Promise<boolean> {
