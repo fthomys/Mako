@@ -33,6 +33,8 @@ build: ## Production build
 	npm run build
 
 start: ## Run the production build (after make build)
+	cp -r public drizzle .next/standalone/
+	cp -r .next/static .next/standalone/.next/
 	node .next/standalone/server.js
 
 check: ## Typecheck and lint
