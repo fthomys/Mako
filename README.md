@@ -165,6 +165,10 @@ Back up both together. For the database:
 make backup                 # or: docker compose exec -T db pg_dump -U mako mako > mako-backup.sql
 ```
 
+Mako keeps the published page in memory and reloads it only on publish, so
+restart it (`docker compose restart mako`) after restoring a backup or changing
+the database by hand.
+
 ## Local development
 
 Needs Node 20.9 or newer (the Docker image uses Node 26) and Docker or Podman
