@@ -36,18 +36,28 @@ bottom.
   and icon for sites it knows (`github.com/you` becomes "GitHub" with the
   GitHub icon). Email addresses and phone numbers work too.
 - The buttons under it add the other kinds of blocks: header, text, button,
-  social icons, image, YouTube or Spotify player, divider.
+  social icons, image, YouTube or Spotify player, contact card, divider.
+- **Browse** next to any icon field searches every
+  [simple-icons](https://simpleicons.org) brand plus Mako's own glyphs. Arrow
+  keys move through the results, Enter in the search box takes the first one.
 - Click a row to open its settings. The switch on each row shows or hides it
   on your page without deleting it.
 - Drag the grip to reorder. With a keyboard: focus the grip, press Space, use
   the arrow keys, press Space again.
 - A row that cannot appear yet (a link without a URL, an image without a file)
   says what is missing.
+- Each block has a **Schedule**: show it from a date, until a date, or both.
+  Publish once and the page switches at those times by itself. The row says
+  "Scheduled", "Shown until" or "Ended".
 - Click anything in the preview to jump to its settings.
 - Deleting shows an **Undo** for a few seconds.
 
 **Design** has the themes, fonts, corner radius, background, brand-colored
 icons, your own colors (with a readability check) and custom CSS.
+
+**Stats** shows page views per day and clicks per link for the last 7, 30 or
+90 days, and each row on the Page tab shows its clicks for the last 30 days.
+See [Statistics](#statistics) for what is stored.
 
 **Settings** has the search and sharing details, the footer and log out.
 
@@ -66,10 +76,29 @@ circle in the top bar switches the editor itself between dark and light.
 | Social icons | `iconRow` | A row of icon-only links |
 | Image | `image` | Upload or URL, alt text, caption, optional link |
 | YouTube or Spotify | `embed` | Normal share URLs work |
+| Contact card | `contact` | Downloads a vCard (`/contact/<id>`) with name, email, phone, website |
 | Divider | `divider` | |
 
 Every block can carry `hidden: true`, which keeps it in the editor but off the
-page. Sections have a title and a layout: `stack` (list), `grid` or `row`.
+page, and `showFrom` / `showUntil` (ISO date-times) for scheduling. Blocks and
+social icons have a stable `id`; stats and contact cards use it, and the editor
+adds one on the next publish if it is missing. Sections have a title and a
+layout: `stack` (list), `grid` or `row`.
+
+## Statistics
+
+The public page sends a small beacon to `/api/hit` when it opens and when a
+visitor clicks a link, button, linked image, contact card or social icon.
+Mako stores one counter per UTC day for page views and one per link, in the
+`stats_daily` table. That is all: no IP addresses, cookies, user agents or
+referrers. It does not count:
+
+- visits while you are logged in to the editor,
+- link-preview fetchers, crawlers and scripts,
+- requests from other sites, or clicks on ids that are not on the page.
+
+Counts older than about 13 months are deleted when the server starts. Turn
+counting off under **Stats → Counting**; it stops when you publish.
 
 ## Custom CSS
 
@@ -126,7 +155,8 @@ Two sources, resolved by name in links, buttons and social icons:
 
 Everything lives in two places:
 
-- Postgres: the page, uploaded-file metadata and the admin key hash.
+- Postgres: the page, uploaded-file metadata, the admin key hash and the
+  daily view and click counts.
 - The `/app/data` volume: uploaded files (`uploads/`) and `admin-key.txt`.
 
 Back up both together. For the database:
@@ -183,6 +213,7 @@ The editor's look is described in [DESIGN.md](DESIGN.md).
 - Only `http(s):`, `mailto:` and `tel:` links reach the page.
 - The preview never loads YouTube or Spotify; players load only on the
   public page.
+- Statistics are anonymous daily counts (see [Statistics](#statistics)).
 - Icons are resolved on the server, so the editor ships no icon set.
 - OpenGraph, Twitter and Person JSON-LD come from your content.
 
