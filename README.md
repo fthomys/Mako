@@ -1,76 +1,100 @@
 # Mako
 
-A self-hostable link page with a drag-and-drop builder.
-
+A self-hosted link page, like Linktree, for one person. You edit it in the
+browser with a live phone preview and publish with one click.
 
 ## Quick start (Docker)
 
 ```bash
-cp .env.example .env        # optional, sensible defaults work as-is
-docker compose up -d --build
+cp .env.example .env        # optional, the defaults work as they are
+make up                     # or: docker compose up -d --build
 ```
 
-This starts Postgres and Mako. On first boot Mako generates your admin key,
-prints it to the logs, and saves it to the data volume. Grab it with either:
+This starts Postgres and Mako. On first start Mako generates your admin key,
+prints it to the logs and saves it to the data volume. Read it with:
 
 ```bash
-docker compose logs mako | grep "admin key"
-# or
-docker compose exec mako cat /app/data/admin-key.txt
+make compose-key            # or: docker compose exec mako cat /app/data/admin-key.txt
 ```
 
-Open http://localhost:3000. The public page shows an empty state until you
-build it. Go to http://localhost:3000/login, paste the key, and you are in the
-builder.
+Open http://localhost:3000. The public page says it is empty until you add
+something. Go to http://localhost:3000/login, paste the key, and the editor
+opens.
 
-To pin your own key instead of auto-generating one, set `MAKO_ADMIN_KEY` (a
-32-character hex string) in `.env` before the first run.
+To choose the key yourself, set `MAKO_ADMIN_KEY` (32 hex characters) in `.env`
+before the first start.
 
-## The builder
+## The editor
 
-At `/builder` (after logging in):
+`/builder`, after logging in. The phone on the right is your page as visitors
+will see it, and it updates as you type. On a phone, tap **Preview** at the
+bottom.
 
-- The canvas in the middle is the live page. Click anything to edit it in the
-  right-hand inspector; changes preview instantly.
-- Drag the handles to reorder sections, and blocks within a section.
-- Use the chips under a section to add blocks; "Add section" adds a section.
-- The top tabs edit Profile, Theme, SEO and Footer.
-- Upload buttons (avatar, images, wallpaper) store files on the server and fill
-  in the URL for you.
-- Hit Save. The public page reflects it immediately.
+**Page** holds your profile and your links.
+
+- Paste a URL into **Paste a link** and press Enter. Mako fills in the title
+  and icon for sites it knows (`github.com/you` becomes "GitHub" with the
+  GitHub icon). Email addresses and phone numbers work too.
+- The buttons under it add the other kinds of blocks: header, text, button,
+  social icons, image, YouTube or Spotify player, divider.
+- Click a row to open its settings. The switch on each row shows or hides it
+  on your page without deleting it.
+- Drag the grip to reorder. With a keyboard: focus the grip, press Space, use
+  the arrow keys, press Space again.
+- A row that cannot appear yet (a link without a URL, an image without a file)
+  says what is missing.
+- Click anything in the preview to jump to its settings.
+- Deleting shows an **Undo** for a few seconds.
+
+**Design** has the themes, fonts, corner radius, background, brand-colored
+icons, your own colors (with a readability check) and custom CSS.
+
+**Settings** has the search and sharing details, the footer and log out.
+
+Nothing reaches the live page until you press **Publish** (or Ctrl+S / Cmd+S).
+The editor warns you before you leave with unpublished changes. The half-filled
+circle in the top bar switches the editor itself between dark and light.
 
 ### Block types
 
-`link`, `button`, `iconRow`, `heading`, `text`, `image`, `embed`, `divider`.
-Embeds accept normal YouTube and Spotify share URLs. Section layouts are
-`stack`, `grid` or `row`.
+| In the editor | In the config | Notes |
+| --- | --- | --- |
+| Link | `link` | Title, URL, optional second line and icon |
+| Header | `heading` | Three sizes |
+| Text | `text` | Line breaks are kept |
+| Button | `button` | Filled, outline or plain |
+| Social icons | `iconRow` | A row of icon-only links |
+| Image | `image` | Upload or URL, alt text, caption, optional link |
+| YouTube or Spotify | `embed` | Normal share URLs work |
+| Divider | `divider` | |
+
+Every block can carry `hidden: true`, which keeps it in the editor but off the
+page. Sections have a title and a layout: `stack` (list), `grid` or `row`.
 
 ## Custom CSS
 
-Enable the "Custom CSS" toggle in the Theme tab to inject raw CSS into the
-public page. It previews live on the canvas. A reference is built into that
-panel; the same API is below.
-
-Target classes:
+Turn on **Add custom CSS** in the Design tab. It applies to the public page
+and the preview, after the theme, so it can override any variable. The panel
+lists the classes; here they are as well.
 
 | Class | Element |
 | --- | --- |
-| `.mako-shell` / `.mako-main` | page wrapper / centered content column |
+| `.mako-shell` / `.mako-main` | page wrapper / centered column |
 | `.mako-profile` | profile header |
-| `.mako-avatar` | avatar image |
+| `.mako-avatar` | profile photo |
 | `.mako-profile__tagline` / `__name` / `__bio` | tagline / name / bio |
-| `.mako-section` / `.mako-section__title` | section / its header label |
-| `.mako-blocks--stack` / `--grid` / `--row` | block layout containers |
-| `.mako-link` | link row (whole card) |
-| `.mako-link__icon` / `__label` / `__desc` / `__arrow` | link parts |
-| `.mako-iconrow` / `.mako-iconbtn` | icon row / single icon button |
-| `.mako-btn` / `--solid` / `--outline` / `--ghost` | button and variants |
-| `.mako-heading` / `.mako-text` / `.mako-divider` | text blocks |
+| `.mako-section` / `.mako-section__title` | section / its title |
+| `.mako-blocks--stack` / `--grid` / `--row` | section layouts |
+| `.mako-link` | link row |
+| `.mako-link__icon` / `__label` / `__desc` / `__arrow` | parts of a link row |
+| `.mako-iconrow` / `.mako-iconbtn` | social icons row / one icon |
+| `.mako-btn` / `--solid` / `--outline` / `--ghost` | button and its styles |
+| `.mako-heading` / `.mako-text` / `.mako-divider` | header, text, divider |
 | `.mako-image` / `.mako-image__img` / `__caption` | image block |
-| `.mako-embed` / `.mako-embed__frame` | embed wrapper / iframe |
-| `.mako-footer` / `.mako-footer__links` / `__credit` | footer |
+| `.mako-embed` / `.mako-embed__frame` | player wrapper / iframe |
+| `.mako-footer` / `.mako-footer__links` / `.mako-footer__link` / `.mako-footer__credit` | footer |
 
-These CSS variables are set on the page root and can be read or overridden:
+The theme is written to `:root` as these variables:
 
 ```
 --mako-bg            --mako-fg             --mako-accent
@@ -83,17 +107,17 @@ Examples:
 
 ```css
 .mako-link { border-radius: 999px; }
-.mako-profile__name { letter-spacing: 0; text-transform: uppercase; }
+.mako-profile__name { text-transform: uppercase; }
 :root { --mako-accent: #ff5500; }
 ```
 
 ## Icons
 
-Two sources, resolved by name in any link/button/iconRow:
+Two sources, resolved by name in links, buttons and social icons:
 
-- Brand marks: any [simple-icons](https://simpleicons.org) slug, e.g. `github`,
-  `x`, `mastodon`, `bluesky`, `spotify`, `youtube`, `linkedin`, `instagram`,
-  `discord`, `telegram`, `twitch`. `twitter` maps to `x`.
+- Brand marks: any [simple-icons](https://simpleicons.org) slug, for example
+  `github`, `x`, `mastodon`, `bluesky`, `spotify`, `youtube`, `linkedin`,
+  `instagram`, `discord`, `telegram`, `twitch`. `twitter` maps to `x`.
 - Built-in line glyphs: `mail`, `link`, `globe`, `rss`, `download`, `phone`,
   `map-pin`, `calendar`, `heart`, `star`, `music`, `play`, `book`,
   `arrow-up-right`, `chevron-right`, `external`.
@@ -102,37 +126,40 @@ Two sources, resolved by name in any link/button/iconRow:
 
 Everything lives in two places:
 
-- Postgres: the page document, uploaded-file metadata, and the admin key hash.
+- Postgres: the page, uploaded-file metadata and the admin key hash.
 - The `/app/data` volume: uploaded files (`uploads/`) and `admin-key.txt`.
 
-Back up the Postgres volume and the data volume together. With compose:
+Back up both together. For the database:
 
 ```bash
-docker compose exec db pg_dump -U mako mako > mako-backup.sql
+make backup                 # or: docker compose exec -T db pg_dump -U mako mako > mako-backup.sql
 ```
 
 ## Local development
 
-You need a Postgres to point at.
+Needs Node 20.9 or newer (the Docker image uses Node 26) and Docker or Podman
+for the database.
 
 ```bash
-# start just the database
-docker compose up -d db
-export DATABASE_URL="postgres://mako:mako@localhost:5432/mako"
-export MAKO_DATA_DIR="./data"
-
-npm install
-npm run dev
+make install                # npm ci
+make dev                    # starts a dev Postgres on port 5432, then next dev
+make key                    # prints the admin key from ./data/admin-key.txt
 ```
 
-Migrations apply automatically on server start. Useful scripts:
+`make dev` runs its own Postgres container (`mako-dev-db`), separate from the
+Compose stack. Use `DB_PORT=5433 make dev` if 5432 is taken, `make db-down` to
+stop it and `make db-reset` to start over. Migrations apply when the server
+starts.
+
+Other targets (`make` lists them all):
 
 ```bash
-npm run db:generate   # generate a migration after changing src/db/schema.ts
-npm run db:migrate    # apply migrations manually
-npm run typecheck
-npm run lint
+make check                  # typecheck and lint
+make build && make start    # production build, run locally
+make db-generate            # new migration after changing src/db/schema.ts
 ```
+
+The editor's look is described in [DESIGN.md](DESIGN.md).
 
 ## Environment variables
 
@@ -140,20 +167,24 @@ npm run lint
 | ---------------------- | ----------- | -------------------------------------------------------------------- |
 | `DATABASE_URL`         | runtime     | Postgres connection string. Required.                                |
 | `MAKO_DATA_DIR`        | runtime     | Directory for uploads and the key file. Defaults to `/app/data`.     |
-| `MAKO_ADMIN_KEY`       | runtime     | Pin the login key. Empty = auto-generate on first boot.              |
-| `MAKO_SESSION_SECRET`  | runtime     | Pin the session signing secret. Empty = auto-generate.              |
-| `NEXT_PUBLIC_SITE_URL` | build time  | Absolute base URL for canonical and OG/Twitter tags.                 |
-| `PORT`                 | runtime     | Host port for Docker (container serves 3000).                        |
+| `MAKO_ADMIN_KEY`       | runtime     | Pin the login key. Empty = generate on first start.                  |
+| `MAKO_SESSION_SECRET`  | runtime     | Pin the session signing secret. Empty = generate.                    |
+| `NEXT_PUBLIC_SITE_URL` | build time  | Absolute base URL for canonical and OpenGraph/Twitter tags.          |
+| `PORT`                 | runtime     | Host port for Docker (the container serves 3000).                    |
 | `POSTGRES_PASSWORD`    | runtime     | Password for the bundled Postgres service.                           |
 
-## Quality notes
+## Accessibility and privacy
 
-- Public page is server-rendered from a per-request cached database read.
-- Mobile first, keyboard accessible, visible focus, honors reduced motion.
-- Images require alt text; icon-only links carry an aria-label.
-- OpenGraph, Twitter and Person JSON-LD are generated from your content.
-- The builder ships no `simple-icons` to the client; icons are resolved on the
-  server and sent as plain SVG paths.
+- Public page: server-rendered, a skip link, visible focus, links that open a
+  new tab say so to screen readers, and reduced motion is respected.
+- All built-in themes meet WCAG AA contrast. Custom colors get a live
+  readability check in the editor.
+- The editor works by keyboard, including reordering, and on phones.
+- Only `http(s):`, `mailto:` and `tel:` links reach the page.
+- The preview never loads YouTube or Spotify; players load only on the
+  public page.
+- Icons are resolved on the server, so the editor ships no icon set.
+- OpenGraph, Twitter and Person JSON-LD come from your content.
 
 ## License
 
