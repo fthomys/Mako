@@ -11,8 +11,9 @@ next-env.d.ts
 # production
 /build
 
-# local data dir (uploads, admin-key.txt)
+# local data dir (uploads, admin-key.txt) and database dumps
 /data/
+mako-backup-*.sql
 
 # misc
 .DS_Store
