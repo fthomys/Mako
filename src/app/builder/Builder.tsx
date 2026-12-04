@@ -14,7 +14,7 @@ import { SettingsTab } from "./editor/SettingsTab";
 import { StatsTab } from "./editor/StatsTab";
 import { Preview } from "./editor/Preview";
 import { IconDatalist } from "./editor/fields";
-import { ContrastGlyph, FinMark } from "./editor/glyphs";
+import { ContrastGlyph, MakoMark } from "./editor/glyphs";
 import { UI_COOKIE, type UiTheme } from "./ui-theme";
 
 const TABS = [
@@ -239,7 +239,7 @@ export function Builder({
 
       <header className="b-top" inert={previewOpen}>
         <div className="b-brand">
-          <FinMark />
+          <MakoMark />
           <span className="b-brand__name">Mako</span>
         </div>
 

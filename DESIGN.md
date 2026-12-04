@@ -7,14 +7,16 @@ Dial: ENERGY 1 / RHYTHM 2 / MOTION 1
 
 ## Identity
 
-The mark is a fin on a waterline (`src/app/icon.svg`). The editor takes its
-colors from it: deep slate water, the amber of the fin.
+The mark is a loop (`src/app/icon.svg`): one line that turns once and carries
+on as an arrow, a link that leads anywhere. Amber line on deep slate; the
+editor takes its colors from it.
 
 - The live preview is the focal point. The editor around it stays quiet so the
   owner's own page colors read true.
 - Rules instead of cards. Panels are separated by 1px lines; only the link
   rows, which you drag and open, are boxed.
-- Motif: each section title sits on its own rule, like the fin on the waterline.
+- Motif: each section title sits on its own rule, one line carrying the
+  content, like the single line of the mark.
 
 ## Color
 
@@ -26,7 +28,8 @@ colors from it: deep slate water, the amber of the fin.
 | Text | `#e6e2d8` | `#1d1b17` |
 | Secondary text | `#9aa6b2` | `#5c574c` |
 | Input borders | `#637488` | `#847d6e` |
-| Accent (fin amber) | `#d8a657` | `#d8a657` fill, `#8a5a12` focus ring |
+| Accent (amber) | `#d8a657` | `#d8a657` fill, `#8a5a12` focus ring |
+| Mark (`--b-mark`) | `#d8a657` | `#8a5a12` |
 | Danger | `#f08a7e` | `#a93a2e` |
 
 Amber appears only where something matters right now: the Publish button,

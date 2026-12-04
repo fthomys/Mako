@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { FinMark } from "../builder/editor/glyphs";
+import { MakoMark } from "../builder/editor/glyphs";
 import { UI_COOKIE, parseUiTheme } from "../builder/ui-theme";
 import { login } from "./actions";
 import "../admin-styles";
@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <div className="b-root b-login" data-theme={ui}>
       <main className="b-login__card">
         <div className="b-brand b-brand--large">
-          <FinMark size={36} />
+          <MakoMark size={36} />
           <h1 className="b-brand__name">Mako</h1>
         </div>
         <p className="b-login__lead">Enter your admin key to edit your page.</p>

@@ -23,12 +23,18 @@ function Svg({ size = 16, children, fill = false }: P & { children: React.ReactN
   );
 }
 
-/** The Mako mark: a fin on the waterline, same as the favicon. */
-export function FinMark({ size = 22 }: P) {
+/**
+ * The Mako mark, same as the favicon: one line that loops once and carries on
+ * as an arrow, a link that leads anywhere. Cropped to the line so it sits beside
+ * the name; its color is --b-mark (amber, darker on the light theme).
+ */
+export function MakoMark({ size = 22 }: P) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <path d="M20 46 C 29 31 36 23 47 16 C 43 28 41 39 41 46 Z" fill="var(--b-accent)" />
-      <rect x="13" y="46" width="38" height="4.5" rx="2.25" fill="currentColor" opacity="0.55" />
+    <svg width={Math.round((size * 60) / 42)} height={size} viewBox="2 8 60 42" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="var(--b-mark)" strokeWidth={6.5} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 44C18 44 29 41 35 33C41 25 40 15 33 14C26 13 22 22 26 30C30 39 42 42 57 34" />
+        <path d="M46.3 31.4L57 34L53.3 44.3" />
+      </g>
     </svg>
   );
 }

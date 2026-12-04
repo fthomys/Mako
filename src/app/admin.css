@@ -1,7 +1,7 @@
 /*
  * Mako editor and login. Direction: DESIGN.md ("Tiefsee").
  * Deep slate around the preview so the owner's own page colors read true;
- * the amber of the fin mark appears only on Publish, the open block and focus.
+ * the amber of the mark appears only on Publish, the open block and focus.
  * Contrast of every pair below is checked (WCAG AA, 3:1 for borders).
  */
 
@@ -22,6 +22,7 @@
   --b-accent: #d8a657;
   --b-accent-ink: #0f151c;
   --b-ring: #d8a657;
+  --b-mark: #d8a657;
   --b-danger: #f08a7e;
   --b-danger-bg: #3a1f1d;
   --b-phone: #070b0f;
@@ -50,6 +51,7 @@
   --b-accent: #d8a657;
   --b-accent-ink: #1d1b17;
   --b-ring: #8a5a12;
+  --b-mark: #8a5a12;
   --b-danger: #a93a2e;
   --b-danger-bg: #f6e1dc;
   --b-phone: #1d1b17;
@@ -752,7 +754,7 @@ html:has(.b-root[data-theme="light"]) body {
   background: var(--b-bg);
 }
 
-/* Section title sits on its own rule, like the fin on the waterline in the mark. */
+/* Section title sits on its own rule: the identity motif, see DESIGN.md. */
 .b-section__head {
   display: flex;
   align-items: center;
