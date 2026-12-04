@@ -12,3 +12,11 @@ docker-compose.yml
 README.md
 *.tsbuildinfo
 .DS_Store
+
+# local data and dumps: admin key, uploads, database backups
+data
+mako-backup-*.sql
+
+# not needed in the image
+.github
+AGENTS.md

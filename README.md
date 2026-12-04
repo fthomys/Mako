@@ -24,6 +24,32 @@ opens.
 To choose the key yourself, set `MAKO_ADMIN_KEY` (32 hex characters) in `.env`
 before the first start.
 
+### Prebuilt images
+
+Instead of building, use an image from GitHub's registry: in
+`docker-compose.yml`, replace the `build:` block of the `mako` service with
+`image: ghcr.io/fthomys/mako:latest`, then `docker compose up -d`.
+
+| Tag | What it is |
+| --- | --- |
+| `latest` | the newest stable release |
+| `1.2.3`, `1.2` | a release, or the newest patch of 1.2 |
+| `1.2.3-rc.1` | a pre-release; never becomes `latest` |
+| `nightly` | the current `main`, rebuilt on every push |
+| `sha-abc1234` | one exact commit of `main` |
+
+Releases are built for amd64 and arm64, nightlies for amd64 only.
+`NEXT_PUBLIC_SITE_URL` is empty in these images. Set the page address under
+Settings in the editor for canonical and share tags; `robots.txt` and the
+sitemap only get absolute URLs when you build the image yourself with it set.
+
+To publish a release, push a tag: `vX.Y` or `vX.Y.Z`, optionally with a
+suffix such as `-rc.1` for a pre-release.
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
 ## The editor
 
 `/builder`, after logging in. The phone on the right is your page as visitors
